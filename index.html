@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0b">
-<title>聖誕新年和平交換禮物 part2</title>
+<title>交換禮物Part2! 2027</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
@@ -62,6 +62,8 @@
   @keyframes tw{0%,100%{opacity:.35}50%{opacity:1}}
 
   .eyebrow{font-family:"Playfair Display",serif;font-style:italic;color:var(--gold);letter-spacing:.18em;font-size:13px;text-transform:uppercase}
+  .eyebrow .year{display:block;margin-top:2px;font-family:"Playfair Display",serif;font-style:italic;font-weight:600;font-size:26px;letter-spacing:.3em;padding-left:.3em;
+    background:linear-gradient(180deg,#fff6d8,var(--gold-hi) 45%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
   h1{
     font-family:"Noto Serif TC",serif;font-weight:900;margin:6px 0 4px;
     font-size:clamp(26px,7.4vw,36px);line-height:1.25;letter-spacing:.04em;
@@ -71,6 +73,10 @@
   }
   h1 .part{display:inline-block;font-family:"Playfair Display",serif;font-style:italic;font-weight:600;
     background:linear-gradient(180deg,#ff8a8a,var(--red-hi) 60%,#8a0c22);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .nb{display:inline-block}
+  .subtitle{margin:10px auto 0;max-width:22em;color:var(--champagne);font-size:15px;line-height:1.75;letter-spacing:.04em;opacity:.92}
+  .ribbon-divider{max-width:320px;margin:12px auto 0;filter:drop-shadow(0 2px 6px rgba(224,49,63,.25))}
+  .ribbon-divider svg{display:block}
   .divider{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px auto 0;color:var(--gold);width:80%}
   .divider::before,.divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
 
@@ -285,9 +291,38 @@
         <ellipse cx="23" cy="88" rx="12" ry="3" fill="none" stroke="#f5d98b" stroke-width="1.6"/>
       </svg>
     </div>
-    <div class="eyebrow">Merry Christmas &amp; Happy New Year</div>
+    <div class="eyebrow">Merry Christmas &amp; Happy New Year <span class="year">2027</span></div>
     <h1>聖誕新年和平<br>交換禮物 <span class="part">part2</span></h1>
-    <div class="divider">✦</div>
+    <p class="subtitle"><span class="nb">開啟新的一年，</span><span class="nb">你的禮物就交給聖誕老公公</span><span class="nb">與神秘小天使來實現吧 ✨</span></p>
+    <div class="ribbon-divider" aria-hidden="true">
+      <svg viewBox="0 0 320 46" width="100%" height="46">
+        <defs>
+          <linearGradient id="rdGold" x1="0" x2="1">
+            <stop offset="0" stop-color="#d4af37" stop-opacity="0"/><stop offset=".3" stop-color="#d4af37"/>
+            <stop offset=".5" stop-color="#f5d98b"/><stop offset=".7" stop-color="#d4af37"/><stop offset="1" stop-color="#d4af37" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="rdRed" x1="0" x2="1">
+            <stop offset="0" stop-color="#e0313f" stop-opacity="0"/><stop offset=".28" stop-color="#e0313f"/>
+            <stop offset=".72" stop-color="#e0313f"/><stop offset="1" stop-color="#e0313f" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="M6 22 H314" stroke="url(#rdGold)" stroke-width=".8"/>
+        <g fill="none" stroke-linecap="round">
+          <path d="M10 22 C25 12 40 32 55 22 S85 12 100 22 S124 31 134 22" stroke="url(#rdRed)" stroke-width="2.4"/>
+          <path d="M310 22 C295 12 280 32 265 22 S235 12 220 22 S196 31 186 22" stroke="url(#rdRed)" stroke-width="2.4"/>
+          <path d="M10 22 C25 32 40 12 55 22 S85 32 100 22 S124 13 134 22" stroke="url(#rdGold)" stroke-width="1.3"/>
+          <path d="M310 22 C295 32 280 12 265 22 S235 32 220 22 S196 13 186 22" stroke="url(#rdGold)" stroke-width="1.3"/>
+        </g>
+        <path d="M160 22 C147 6 133 11 140 22 C144 30 153 28 160 22 Z" fill="#b3122e" stroke="#f5d98b" stroke-width="1"/>
+        <path d="M160 22 C173 6 187 11 180 22 C176 30 167 28 160 22 Z" fill="#b3122e" stroke="#f5d98b" stroke-width="1"/>
+        <path d="M157.5 24 L149 42 L154.5 39 L157.5 44 L160 25 Z" fill="#8a0c22" stroke="#d4af37" stroke-width=".8"/>
+        <path d="M162.5 24 L171 42 L165.5 39 L162.5 44 L160 25 Z" fill="#8a0c22" stroke="#d4af37" stroke-width=".8"/>
+        <circle cx="160" cy="22" r="4" fill="#f5d98b"/>
+        <path class="twinkle" d="M118 8 l1.4 3.6 3.6 1.4 -3.6 1.4 -1.4 3.6 -1.4 -3.6 -3.6 -1.4 3.6 -1.4z" fill="#f5d98b"/>
+        <path class="twinkle d2" d="M202 8 l1.4 3.6 3.6 1.4 -3.6 1.4 -1.4 3.6 -1.4 -3.6 -3.6 -1.4 3.6 -1.4z" fill="#f5d98b"/>
+        <circle class="twinkle d3" cx="80" cy="36" r="1.3" fill="#f5d98b"/><circle class="twinkle" cx="240" cy="36" r="1.3" fill="#f5d98b"/>
+      </svg>
+    </div>
   </header>
 
   <!-- ===== Rules ===== -->
@@ -364,11 +399,10 @@
           <path d="M32 18 C22 4 10 10 18 17 Z M32 18 C42 4 54 10 46 17 Z" fill="#d4af37" stroke="#f5d98b" stroke-width="1"/>
           <circle class="twinkle" cx="54" cy="10" r="2" fill="#f5d98b"/><circle class="twinkle d2" cx="10" cy="8" r="1.6" fill="#f5d98b"/>
         </svg>
-        <div class="big">願望已送達聖誕老人！</div>
-        <p id="successName">謝謝你參加這次的交換禮物 🎄</p>
-        <p style="color:var(--muted);font-size:14px">你的小天使正在路上，期待 12/26 揭曉吧！</p>
+        <div class="big">許願成功！</div>
+        <p id="successName"><span class="nb">聖誕老公公已收到你的注音密函，</span><span class="nb">正在努力破譯中 🎅✨</span></p>
         <div class="pin-remind">
-          <small>你的 PIN 碼，請務必記住（可以截圖）</small>
+          <small><span class="nb">記得把 4 位數 PIN 碼記好，</span><span class="nb">忘記的話小天使可能會迷路喔！</span></small>
           <div class="pin-show" id="pinShow">----</div>
           <small>12/26 要用「姓名 + PIN 碼」查詢你的小天使</small>
         </div>
@@ -396,7 +430,7 @@
         <path d="M70 40 C64 32 58 36 63 39.5 Z M70 40 C76 32 82 36 77 39.5 Z" fill="#d4af37"/>
       </svg>
       <h3>12/26 開放查詢，敬請期待！</h3>
-      <p>小天使正在悄悄準備中…</p>
+      <p><span class="nb">聖誕老公公正在瘋狂配對中，</span><span class="nb">先喝杯香檳等一下，</span><span class="nb">12/26 準時揭曉！</span></p>
       <div class="cd-grid">
         <div class="cd-box"><div class="n" id="cdD">0</div><div class="u">天</div></div>
         <div class="cd-box"><div class="n" id="cdH">00</div><div class="u">時</div></div>
@@ -448,18 +482,18 @@
             <span class="badge" id="rAdj2"></span>
             <span class="badge" id="rAdj3"></span>
           </div>
-          <div class="r-foot">噓～這是秘密，記得保密到交換那天喔 🤫</div>
+          <div class="r-foot"><span class="nb">任務啟動！</span><span class="nb">請發揮偵探魂破譯注音願望，</span><span class="nb">願這份禮物成為開啟新一年的好運氣 🥂</span></div>
         </div>
       </div>
     </div>
 
     <!-- Admin draw (visible) -->
     <div class="card admin-card" id="adminCard">
-      <h3 class="section-title">🔒 管理員抽籤（1225）</h3>
+      <h3 class="section-title">🔒 管理員抽籤</h3>
       <p class="section-sub">所有人都填完許願清單後，由管理員按下抽籤進行隨機配對</p>
       <div class="field">
         <label for="adminPw">管理員金鑰</label>
-        <input type="password" id="adminPw" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="輸入管理員金鑰 1225">
+        <input type="password" id="adminPw" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="請輸入金鑰">
       </div>
       <div class="err" id="adminErr"></div>
       <div class="admin-note" id="adminNote"></div>
@@ -489,7 +523,7 @@
   // FORCE_OPEN = true  → 目前測試中，立刻開放查詢
   // FORCE_OPEN = false → 恢復鎖定，2026-12-26 00:00:00（台灣時間）才開放
   // 另外：網址加上 ?test=1 也可以略過時間限制
-  const FORCE_OPEN = true;
+  const FORCE_OPEN = false;
   const params = new URLSearchParams(location.search);
   const TEST_MODE = FORCE_OPEN || params.get("test") === "1";
 
@@ -571,7 +605,7 @@
       });
       // no-cors 無法讀取回應內容，沒有拋錯即視為已送出
       try { localStorage.setItem("xmas_name", data.name); } catch(_) {}
-      $("successName").textContent = `${data.name}，謝謝你參加這次的交換禮物 🎄`;
+      $("successName").innerHTML = `<span class="nb">${escapeHtml(data.name)}，</span><span class="nb">聖誕老公公已收到你的注音密函，</span><span class="nb">正在努力破譯中 🎅✨</span>`;
       $("pinShow").textContent = data.pin;
       $("wishForm").style.display = "none";
       $("wishSuccess").classList.add("show");
