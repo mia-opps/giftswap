@@ -1,1373 +1,730 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-TW">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0D0D0F">
-<title>小天使許願交換禮物 · Secret Santa</title>
-<meta name="claude:search" content="繁體中文的 Secret Santa 小天使交換禮物網頁，紅黑金聖誕派對風格。主持人建立名單與許願清單、一鍵秘密配對並產生分享網址；參與者可自己報名填願望，再用 PIN 碼查詢抽到的小主人，拆禮物揭曉。">
+<meta name="theme-color" content="#0a0a0b">
+<title>聖誕新年和平交換禮物 part2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#0D0D0F;
-  --card:rgba(24,24,28,.85);
-  --card-2:rgba(34,34,40,.75);
-  --red:#B31B1B;
-  --red-2:#D42027;
-  --gold:#D4AF37;
-  --gold-2:#F3E5AB;
-  --text:#F5F5F7;
-  --muted:#A1A1AA;
-  --line:rgba(212,175,55,.26);
-  --line-red:rgba(179,27,27,.45);
-  --radius:18px;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%}
-body{
-  font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
-  background:var(--bg);color:var(--text);
-  min-height:100vh;min-height:100dvh;
-  line-height:1.6;font-weight:400;
-  -webkit-font-smoothing:antialiased;
-  overflow-x:hidden;
-}
-/* 背景暗紅光暈 */
-body::before{
-  content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
-  background:
-    radial-gradient(ellipse 80% 55% at 50% -8%, rgba(179,27,27,.38), transparent 70%),
-    radial-gradient(ellipse 60% 45% at 100% 105%, rgba(120,14,20,.28), transparent 70%),
-    radial-gradient(ellipse 50% 40% at -5% 60%, rgba(212,175,55,.06), transparent 70%),
-    var(--bg);
-}
-/* 金粉細雪 */
-#snow{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-#snow i{
-  position:absolute;top:-12px;border-radius:50%;
-  background:var(--gold-2);
-  animation:fall linear infinite;
-  will-change:transform;
-}
-#snow i.w{background:#fff}
-@keyframes fall{
-  0%{transform:translate3d(0,-5vh,0)}
-  50%{transform:translate3d(var(--sway),52vh,0)}
-  100%{transform:translate3d(0,110vh,0)}
-}
-@media (prefers-reduced-motion:reduce){#snow{display:none}*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  :root{
+    --bg:#0a0a0b;
+    --bg2:#141214;
+    --card:rgba(26,22,22,.78);
+    --line:rgba(212,175,55,.28);
+    --gold:#d4af37;
+    --gold-hi:#f5d98b;
+    --champagne:#f1e2c0;
+    --red:#b3122e;
+    --red-hi:#e0313f;
+    --text:#f6efe2;
+    --muted:#b8ab95;
+    --radius:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, rgba(179,18,46,.22), transparent 60%),
+      radial-gradient(800px 500px at 100% 100%, rgba(212,175,55,.10), transparent 60%),
+      radial-gradient(700px 500px at 0% 80%, rgba(179,18,46,.10), transparent 60%),
+      linear-gradient(180deg,#0d0b0c 0%, #070707 100%);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:"Noto Sans TC",-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;
+    font-size:16px;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  /* subtle noise texture */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.06;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  #snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+  .wrap{position:relative;z-index:2;max-width:560px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom))}
 
-.wrap{max-width:760px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 18px calc(60px + env(safe-area-inset-bottom))}
+  /* ---------- Header ---------- */
+  header{text-align:center;padding:10px 0 6px;position:relative}
+  .hero-art{display:flex;justify-content:center;align-items:flex-end;gap:6px;height:120px;margin-bottom:4px}
+  .hero-art svg{filter:drop-shadow(0 6px 18px rgba(212,175,55,.25))}
+  .tree{animation:sway 6s ease-in-out infinite;transform-origin:50% 100%}
+  .glass-l{animation:clinkL 4s ease-in-out infinite;transform-origin:100% 100%}
+  .glass-r{animation:clinkR 4s ease-in-out infinite;transform-origin:0% 100%}
+  @keyframes sway{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1deg)}}
+  @keyframes clinkL{0%,70%,100%{transform:rotate(0)}80%{transform:rotate(8deg)}}
+  @keyframes clinkR{0%,70%,100%{transform:rotate(0)}80%{transform:rotate(-8deg)}}
+  .twinkle{animation:tw 2.4s ease-in-out infinite}
+  .twinkle.d2{animation-delay:.8s}.twinkle.d3{animation-delay:1.6s}
+  @keyframes tw{0%,100%{opacity:.35}50%{opacity:1}}
 
-/* Header */
-header{text-align:center;margin-bottom:26px}
-.eyebrow{
-  font-family:"Playfair Display",serif;font-style:italic;
-  color:var(--gold);font-size:15px;letter-spacing:.18em;
-  display:inline-flex;align-items:center;gap:10px;
-}
-.eyebrow::before,.eyebrow::after{content:"";width:28px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
-.eyebrow::after{transform:scaleX(-1)}
-h1{
-  font-size:clamp(24px,6vw,34px);font-weight:700;letter-spacing:.12em;
-  margin:10px 0 12px;line-height:1.35;
-  background:linear-gradient(180deg,var(--gold-2) 0%,var(--gold) 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-}
-.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.chip{
-  font-size:13px;color:var(--gold-2);letter-spacing:.06em;
-  border:1px solid var(--line);border-radius:999px;padding:4px 14px;
-  background:rgba(212,175,55,.06);
-}
-.chip:empty{display:none}
+  .eyebrow{font-family:"Playfair Display",serif;font-style:italic;color:var(--gold);letter-spacing:.18em;font-size:13px;text-transform:uppercase}
+  h1{
+    font-family:"Noto Serif TC",serif;font-weight:900;margin:6px 0 4px;
+    font-size:clamp(26px,7.4vw,36px);line-height:1.25;letter-spacing:.04em;
+    background:linear-gradient(180deg,#fff6d8 0%,var(--gold-hi) 35%,var(--gold) 70%,#9c7a1f 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 30px rgba(212,175,55,.15);
+  }
+  h1 .part{display:inline-block;font-family:"Playfair Display",serif;font-style:italic;font-weight:600;
+    background:linear-gradient(180deg,#ff8a8a,var(--red-hi) 60%,#8a0c22);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .divider{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px auto 0;color:var(--gold);width:80%}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
 
-/* Tabs */
-.tabs{
-  display:flex;gap:6px;padding:6px;margin-bottom:22px;
-  background:var(--card);border:1px solid var(--line);border-radius:999px;
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  position:sticky;top:calc(10px + env(safe-area-inset-top));z-index:10;
-}
-.tab{
-  flex:1;border:0;background:transparent;color:var(--muted);
-  font:inherit;font-size:14px;font-weight:500;letter-spacing:.06em;
-  padding:10px 6px;border-radius:999px;cursor:pointer;
-  transition:all .25s ease;white-space:nowrap;
-}
-.tab:hover{color:var(--text)}
-.tab.active{background:linear-gradient(180deg,var(--red-2),var(--red));color:#fff;box-shadow:0 4px 18px rgba(179,27,27,.45),inset 0 1px 0 rgba(255,255,255,.15)}
-.tab small{display:block;font-size:10px;opacity:.7;letter-spacing:.1em;font-weight:400}
+  /* ---------- Cards ---------- */
+  .card{
+    position:relative;background:var(--card);
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px 20px;margin-top:18px;
+    box-shadow:0 20px 50px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.04);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  }
+  .card::after{ /* gold corner frame */
+    content:"";position:absolute;inset:6px;border-radius:calc(var(--radius) - 6px);
+    border:1px solid rgba(212,175,55,.10);pointer-events:none;
+  }
 
-.panel{display:none;animation:fadeUp .45s ease}
-.panel.active{display:block}
-@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  /* Rules */
+  .rules{background:linear-gradient(145deg,rgba(120,10,30,.55),rgba(40,8,14,.75));border-color:rgba(212,175,55,.45)}
+  .rules h2{margin:0 0 14px;font-family:"Noto Serif TC",serif;font-size:19px;color:var(--gold-hi);display:flex;align-items:center;gap:8px;letter-spacing:.06em}
+  .budget{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:14px 16px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid rgba(212,175,55,.3);margin-bottom:12px}
+  .budget .label{color:var(--champagne);font-size:14px;letter-spacing:.1em;white-space:nowrap}
+  .budget .amount{font-family:"Playfair Display",serif;font-size:clamp(22px,6.6vw,30px);font-weight:600;color:var(--gold-hi);line-height:1;white-space:nowrap}
+  .budget .amount small{font-family:"Noto Sans TC";font-size:clamp(13px,3.8vw,15px);margin-left:4px;color:var(--champagne)}
+  .rule-text{margin:0;color:var(--text);font-size:15.5px}
+  .rule-text b{color:var(--gold-hi);font-weight:700}
+  .rule-text .hl{display:inline-block;padding:0 6px;border-radius:6px;background:rgba(212,175,55,.16);color:var(--gold-hi);font-weight:700}
+  .gift-deco{position:absolute;right:-6px;top:-18px;width:62px;height:62px;transform:rotate(12deg);filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
 
-/* Cards */
-.card{
-  background:var(--card);
-  border:1px solid var(--line);
-  border-radius:var(--radius);
-  padding:22px 20px;margin-bottom:16px;
-  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-  box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(243,229,171,.05);
-}
-.card-title{
-  display:flex;align-items:center;gap:10px;
-  font-size:16px;font-weight:700;letter-spacing:.12em;color:var(--gold-2);margin-bottom:16px;
-}
-.card-title .ico{color:var(--gold);font-size:14px}
-.card-title .count{margin-left:auto;font-size:12px;font-weight:400;color:var(--muted);letter-spacing:.05em}
-.hint{font-size:13px;color:var(--muted);margin-top:-8px;margin-bottom:14px}
+  /* Tabs */
+  .tabs{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:5;margin-top:20px;
+    display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;border-radius:999px;
+    background:rgba(16,14,14,.9);border:1px solid var(--line);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .tab{appearance:none;border:0;cursor:pointer;min-height:48px;border-radius:999px;
+    font:700 15.5px "Noto Sans TC",sans-serif;letter-spacing:.06em;color:var(--muted);background:transparent;transition:.25s}
+  .tab.active{color:#2a1a05;background:linear-gradient(180deg,#f8e3a3,var(--gold) 60%,#a8841f);box-shadow:0 4px 14px rgba(212,175,55,.35)}
+  .panel{display:none;animation:fade .4s ease}
+  .panel.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
-/* Form */
-label.f{display:block;margin-bottom:14px}
-label.f>span{display:block;font-size:12px;color:var(--muted);letter-spacing:.1em;margin-bottom:6px}
-input,select{
-  width:100%;font:inherit;font-size:16px;color:var(--text);
-  background:rgba(10,10,12,.6);
-  border:1px solid rgba(255,255,255,.09);border-radius:12px;
-  padding:11px 14px;outline:none;transition:border-color .2s,box-shadow .2s;
-  -webkit-appearance:none;appearance:none;
-}
-input::placeholder{color:#5f5f68}
-input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.15)}
-input[type=date]{color-scheme:dark;min-height:46px}
-select{
-  background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);
-  background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;
-  background-size:6px 6px;background-repeat:no-repeat;padding-right:40px;
-}
-select option{background:#18181c;color:var(--text)}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.row-3{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
-@media (max-width:520px){.row{grid-template-columns:1fr}}
+  /* Form */
+  .section-title{margin:0 0 4px;font-family:"Noto Serif TC",serif;font-size:20px;color:var(--champagne);letter-spacing:.06em}
+  .section-sub{margin:0 0 18px;color:var(--muted);font-size:14px}
+  .field{margin-bottom:16px}
+  .field label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--champagne);margin-bottom:7px}
+  .field label .num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:12px;
+    background:linear-gradient(180deg,var(--red-hi),var(--red));color:#fff;font-family:"Playfair Display",serif}
+  .field label .req{color:var(--red-hi);font-size:13px}
+  input[type=text],input[type=tel],input[type=password]{
+    width:100%;min-height:52px;padding:12px 16px;border-radius:14px;
+    background:rgba(0,0,0,.45);border:1px solid rgba(212,175,55,.25);color:var(--text);
+    font:500 17px "Noto Sans TC",sans-serif;outline:none;transition:.2s;-webkit-appearance:none}
+  input::placeholder{color:#7d7262}
+  input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.18);background:rgba(0,0,0,.6)}
+  input.invalid{border-color:var(--red-hi);box-shadow:0 0 0 3px rgba(224,49,63,.2)}
+  .hint{margin-top:6px;font-size:13px;color:var(--muted)}
+  .hint.warn{color:#ffb4b4}
+  .pin-input{letter-spacing:.6em;font-family:"Playfair Display",serif !important;font-size:22px !important;text-align:center}
+  .field-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:10px;margin-bottom:16px}
+  .field-row .field{margin-bottom:0;min-width:0}
+  .field-row .row-hint{grid-column:1 / -1}
+  .field-row .pin-input{letter-spacing:.32em;padding-left:calc(8px + .32em);padding-right:8px}
+  .field-row input::placeholder{font-size:15px}
+  .field-row .pin-input::placeholder{font-size:20px}
+  .adj-grid{display:grid;gap:10px}
+  .adj-row{display:flex;align-items:center;gap:10px}
+  .adj-row .tagnum{flex:0 0 auto;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+    border:1px solid rgba(212,175,55,.35);color:var(--gold-hi);font-family:"Playfair Display",serif;font-size:15px;background:rgba(212,175,55,.08)}
+  .err{display:none;margin:4px 0 14px;padding:10px 14px;border-radius:12px;background:rgba(179,18,46,.18);border:1px solid rgba(224,49,63,.45);color:#ffd0d0;font-size:14px}
+  .err.show{display:block}
 
-/* Buttons */
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  font:inherit;font-size:15px;font-weight:500;letter-spacing:.1em;
-  border-radius:999px;padding:12px 22px;cursor:pointer;border:1px solid transparent;
-  transition:transform .12s ease,filter .2s ease,box-shadow .2s ease,background .2s;
-  -webkit-tap-highlight-color:transparent;user-select:none;
-}
-.btn:hover{filter:brightness(1.12)}
-.btn:active{transform:scale(.96)}
-.btn:disabled{opacity:.45;cursor:not-allowed;filter:none;transform:none}
-.btn-primary{
-  background:linear-gradient(180deg,var(--red-2),var(--red));color:#fff;
-  box-shadow:0 6px 22px rgba(179,27,27,.45),inset 0 1px 0 rgba(255,255,255,.18);
-  border-color:rgba(243,229,171,.18);
-}
-.btn-gold{
-  background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#1a1408;font-weight:700;
-  box-shadow:0 6px 22px rgba(212,175,55,.28),inset 0 1px 0 rgba(255,255,255,.5);
-}
-.btn-ghost{background:transparent;color:var(--gold-2);border-color:var(--line)}
-.btn-ghost:hover{background:rgba(212,175,55,.08)}
-.btn-text{background:none;border:0;color:var(--muted);font-size:13px;padding:6px 10px;letter-spacing:.06em}
-.btn-text:hover{color:var(--red-2)}
-.btn-block{width:100%}
-.btn-lg{padding:15px 26px;font-size:16px}
-.btn-row{display:flex;gap:10px;flex-wrap:wrap}
-.btn-row .btn{flex:1;min-width:140px}
+  .btn{appearance:none;border:0;cursor:pointer;width:100%;min-height:56px;border-radius:16px;margin-top:6px;
+    font:700 17px "Noto Sans TC",sans-serif;letter-spacing:.12em;color:#fff;position:relative;overflow:hidden;
+    background:linear-gradient(180deg,#e33b4a 0%,var(--red) 55%,#7c0a1d 100%);
+    border:1px solid rgba(245,217,139,.55);
+    box-shadow:0 10px 24px rgba(179,18,46,.45), inset 0 1px 0 rgba(255,255,255,.25);transition:transform .12s, filter .2s}
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{filter:grayscale(.4) brightness(.8);cursor:wait}
+  .btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-20deg);animation:shine 3.6s ease-in-out infinite}
+  @keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+  .btn.gold{color:#2a1a05;background:linear-gradient(180deg,#fbe7ad,var(--gold) 60%,#9c7a1f);box-shadow:0 10px 24px rgba(212,175,55,.3), inset 0 1px 0 rgba(255,255,255,.5)}
+  .btn.ghost{background:transparent;color:var(--champagne);border:1px solid var(--line);box-shadow:none}
+  .btn.ghost::after{display:none}
+  .spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-3px;margin-right:8px}
+  @keyframes spin{to{transform:rotate(360deg)}}
 
-/* People */
-.person{
-  background:var(--card-2);border:1px solid rgba(255,255,255,.06);
-  border-left:2px solid var(--red);
-  border-radius:14px;padding:16px 16px 10px;margin-bottom:12px;position:relative;
-}
-.person-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.badge{
-  width:28px;height:28px;border-radius:50%;flex:none;
-  display:grid;place-items:center;font-size:13px;font-weight:700;
-  background:rgba(212,175,55,.12);color:var(--gold);border:1px solid var(--line);
-}
-.person-head .who{font-weight:500;letter-spacing:.06em;color:var(--text);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.person-head .who.empty{color:#5f5f68}
-.wish-label{font-size:12px;color:var(--gold);letter-spacing:.12em;margin:4px 0 8px;display:flex;align-items:center;gap:8px}
-.wish-label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
-.wish{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center}
-.wish input{font-size:15px;padding:9px 12px}
-.icon-btn{
-  width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.08);
-  background:transparent;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;
-  transition:all .2s;
-}
-.icon-btn:hover{color:var(--red-2);border-color:var(--line-red)}
-@media (max-width:520px){
-  .wish{grid-template-columns:1fr auto}
-  .wish input:nth-child(2){grid-column:1/2;grid-row:2}
-  .wish .icon-btn{grid-row:1/3;grid-column:2}
-}
+  /* Success */
+  .success{text-align:center;display:none}
+  .success.show{display:block;animation:fade .5s ease}
+  .success .big{font-family:"Noto Serif TC",serif;font-size:24px;color:var(--gold-hi);margin:8px 0 6px}
+  .success p{color:var(--text);margin:6px 0}
+  .pin-remind{margin:16px auto 18px;padding:14px;border-radius:14px;border:1px dashed rgba(212,175,55,.6);background:rgba(212,175,55,.08)}
+  .pin-remind .pin-show{font-family:"Playfair Display",serif;font-size:34px;letter-spacing:.35em;color:var(--gold-hi);margin:4px 0;padding-left:.35em}
+  .pin-remind small{color:var(--muted)}
 
-/* Checklist */
-.checks{list-style:none;margin-bottom:18px}
-.checks li{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.06)}
-.checks li:last-child{border-bottom:0}
-.checks .mk{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;margin-top:2px}
-.checks .ok .mk{background:rgba(212,175,55,.15);color:var(--gold)}
-.checks .bad .mk{background:rgba(212,32,39,.18);color:#ff6b6b}
-.checks .warn .mk{background:rgba(255,255,255,.06);color:var(--muted)}
-.checks .bad{color:#ffb4b4}
-.checks .warn{color:var(--muted)}
+  /* Countdown */
+  .countdown{text-align:center;overflow:hidden;background:linear-gradient(160deg,rgba(40,30,12,.85),rgba(18,14,12,.9))}
+  .countdown h3{font-family:"Noto Serif TC",serif;font-size:22px;color:var(--gold-hi);margin:10px 0 4px;letter-spacing:.08em}
+  .countdown p{color:var(--champagne);margin:0 0 18px}
+  .cd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .cd-box{padding:12px 4px;border-radius:14px;background:rgba(0,0,0,.45);border:1px solid rgba(212,175,55,.3)}
+  .cd-box .n{font-family:"Playfair Display",serif;font-size:clamp(26px,8vw,36px);font-weight:600;line-height:1.1;
+    background:linear-gradient(180deg,#fff2c6,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .cd-box .u{font-size:12px;color:var(--muted);letter-spacing:.15em}
+  .open-date{margin-top:16px;font-size:13px;color:var(--muted)}
 
-.share-box{
-  border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:4px;
-  background:linear-gradient(160deg,rgba(212,175,55,.07),rgba(179,27,27,.06));
-}
-.share-box .ok-title{color:var(--gold-2);font-weight:700;letter-spacing:.1em;margin-bottom:6px;display:flex;align-items:center;gap:8px}
-.share-url{
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--muted);
-  background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.06);border-radius:10px;
-  padding:10px 12px;margin:12px 0;max-height:74px;overflow:hidden;word-break:break-all;
-  position:relative;
-}
-.share-url::after{content:"";position:absolute;left:0;right:0;bottom:0;height:24px;background:linear-gradient(transparent,rgba(13,13,15,.95))}
-.stale{
-  margin-top:12px;font-size:13px;color:#ffcf8a;background:rgba(255,170,60,.08);
-  border:1px solid rgba(255,170,60,.25);border-radius:10px;padding:10px 12px;
-}
-.secret-note{font-size:13px;color:var(--muted);margin-top:12px;display:flex;gap:8px}
+  /* Result card */
+  .result{display:none;margin-top:18px;position:relative;border-radius:22px;padding:2px;
+    background:linear-gradient(135deg,#f8e3a3,var(--gold),#7a5c12,var(--gold),#f8e3a3);box-shadow:0 24px 60px rgba(179,18,46,.35)}
+  .result.show{display:block;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+  .result-inner{border-radius:20px;padding:26px 20px 22px;text-align:center;position:relative;overflow:hidden;
+    background:radial-gradient(500px 260px at 50% 0%, rgba(255,90,90,.25), transparent 70%),linear-gradient(170deg,#8e0f26 0%,#5a0716 55%,#2b040b 100%)}
+  .result-inner::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:26px;transform:translateX(-50%);
+    background:linear-gradient(90deg,transparent,rgba(212,175,55,.22),transparent);pointer-events:none}
+  .ribbon-bow{width:70px;height:46px;margin:-6px auto 6px;display:block}
+  .r-label{font-size:13px;letter-spacing:.2em;color:var(--champagne);opacity:.9;position:relative}
+  .r-name{font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(30px,9vw,40px);margin:4px 0 16px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25),0 0 24px rgba(245,217,139,.35);position:relative;word-break:break-word}
+  .r-gift{position:relative;margin:0 auto 18px;padding:14px 12px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid rgba(245,217,139,.35)}
+  .r-gift .v{font-size:clamp(20px,6vw,26px);font-weight:700;color:var(--gold-hi);letter-spacing:.12em;line-height:1.7;word-break:break-word}
+  .badges{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px;position:relative}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;font-weight:700;font-size:15px;
+    color:#2a1a05;background:linear-gradient(180deg,#fff0c2,#e9c766 60%,#c79f35);border:1px solid rgba(255,255,255,.5);
+    box-shadow:0 4px 12px rgba(0,0,0,.3)}
+  .badge::before{content:"✦";font-size:11px;color:#8a1022}
+  .r-foot{margin-top:18px;font-size:13px;color:var(--champagne);opacity:.85;position:relative}
 
-/* Angel query */
-.empty-state{text-align:center;padding:34px 10px;color:var(--muted)}
-.empty-state .big{font-size:42px;margin-bottom:8px;filter:drop-shadow(0 0 14px rgba(212,175,55,.35))}
-.empty-state p{font-size:14px}
-.pin-input{letter-spacing:.8em;text-align:center;font-size:22px;font-weight:700;padding-left:calc(14px + .4em)}
-.err{color:#ff8a8a;font-size:13px;min-height:20px;margin:-4px 0 10px;text-align:center}
+  .test-banner{display:none;margin-top:12px;padding:8px 12px;border-radius:10px;font-size:13px;text-align:center;
+    color:#ffe9a8;background:rgba(212,175,55,.12);border:1px dashed rgba(212,175,55,.5)}
+  .test-banner.show{display:block}
 
-/* Gift reveal */
-.gift-stage{text-align:center;padding:8px 0 4px}
-.gift-hint{color:var(--gold-2);letter-spacing:.2em;font-size:14px;margin-bottom:18px}
-.gift{
-  width:170px;height:170px;margin:0 auto 18px;position:relative;cursor:pointer;
-  -webkit-tap-highlight-color:transparent;animation:bob 2.6s ease-in-out infinite;
-}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-.gift .box{
-  position:absolute;left:12px;right:12px;bottom:0;height:110px;border-radius:6px;
-  background:
-    linear-gradient(90deg,transparent 43%,var(--gold) 43%,var(--gold-2) 50%,var(--gold) 57%,transparent 57%),
-    linear-gradient(180deg,#c22a2a,#7d1010);
-  box-shadow:0 18px 40px rgba(179,27,27,.45),inset 0 -10px 20px rgba(0,0,0,.25);
-}
-.gift .lid{
-  position:absolute;left:4px;right:4px;top:30px;height:34px;border-radius:6px;
-  background:
-    linear-gradient(90deg,transparent 43%,var(--gold) 43%,var(--gold-2) 50%,var(--gold) 57%,transparent 57%),
-    linear-gradient(180deg,#d63434,#9b1616);
-  box-shadow:0 6px 12px rgba(0,0,0,.35);
-  transition:transform .7s cubic-bezier(.3,1.4,.5,1),opacity .6s ease .2s;
-  transform-origin:20% 100%;
-}
-.gift .bow{position:absolute;left:50%;top:-18px;width:60px;height:30px;transform:translateX(-50%)}
-.gift .bow::before,.gift .bow::after{
-  content:"";position:absolute;top:4px;width:30px;height:22px;border:5px solid var(--gold);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
-}
-.gift .bow::before{left:-2px;transform:rotate(-18deg)}
-.gift .bow::after{right:-2px;transform:rotate(18deg)}
-.gift .glow{position:absolute;inset:-30px;border-radius:50%;background:radial-gradient(circle,rgba(243,229,171,.28),transparent 65%);opacity:.6;animation:pulse 2.6s ease-in-out infinite;pointer-events:none}
-@keyframes pulse{0%,100%{opacity:.35;transform:scale(.95)}50%{opacity:.8;transform:scale(1.05)}}
-.gift.open{animation:none}
-.gift.open .lid{transform:translate(-30px,-70px) rotate(-28deg);opacity:0}
-.gift.open .box{animation:shrink .6s ease .35s forwards}
-@keyframes shrink{to{transform:scale(.6);opacity:0}}
+  /* Lock */
+  .lock-wrap{text-align:center;margin-top:44px}
+  .lock-btn{appearance:none;background:none;border:0;cursor:pointer;padding:14px;opacity:.16;transition:opacity .3s}
+  .lock-btn:active,.lock-btn:hover{opacity:.45}
 
-.reveal{display:none}
-.reveal.show{display:block;animation:rise .8s cubic-bezier(.2,.9,.3,1)}
-@keyframes rise{from{opacity:0;transform:translateY(30px) scale(.96)}to{opacity:1;transform:none}}
-.letter{
-  position:relative;border-radius:16px;padding:30px 22px 24px;text-align:center;
-  background:
-    linear-gradient(rgba(24,24,28,.92),rgba(18,18,22,.95)) padding-box,
-    linear-gradient(135deg,var(--gold-2),var(--gold) 30%,rgba(179,27,27,.8) 60%,var(--gold)) border-box;
-  border:1.5px solid transparent;
-  box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 40px rgba(212,175,55,.08);
-}
-.letter::before{
-  content:"";position:absolute;inset:8px;border:1px solid rgba(212,175,55,.18);border-radius:11px;pointer-events:none;
-}
-.seal{
-  width:54px;height:54px;border-radius:50%;margin:-58px auto 12px;position:relative;
-  background:radial-gradient(circle at 35% 30%,#e04545,#8f1212 70%);
-  border:2px solid var(--gold);display:grid;place-items:center;color:var(--gold-2);font-size:20px;
-  box-shadow:0 6px 18px rgba(179,27,27,.6);
-}
-.reveal-sub{color:var(--muted);font-size:13px;letter-spacing:.2em}
-.reveal-name{
-  font-size:clamp(32px,10vw,46px);font-weight:700;letter-spacing:.16em;margin:6px 0 4px;
-  background:linear-gradient(180deg,#fff 0%,var(--gold-2) 55%,var(--gold) 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  text-shadow:0 0 30px rgba(212,175,55,.2);
-}
-.divider{display:flex;align-items:center;gap:10px;color:var(--gold);font-size:12px;letter-spacing:.3em;margin:20px 0 14px}
-.divider::before,.divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--line))}
-.divider::after{transform:scaleX(-1)}
-.wishlist{list-style:none;text-align:left;counter-reset:w}
-.wishlist li{
-  counter-increment:w;position:relative;padding:12px 14px 12px 48px;margin-bottom:10px;
-  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:12px;
-}
-.wishlist li::before{
-  content:counter(w);position:absolute;left:14px;top:12px;width:24px;height:24px;border-radius:50%;
-  display:grid;place-items:center;font-size:12px;font-weight:700;
-  background:var(--red);color:#fff;
-}
-.wishlist .item{font-weight:500;letter-spacing:.04em}
-.wishlist .note{font-size:13px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
-.wishlist a{color:var(--gold-2);text-decoration:none;border-bottom:1px dashed rgba(243,229,171,.5)}
-.wishlist a:hover{color:#fff}
-.no-wish{color:var(--muted);font-size:14px}
-.mission{
-  margin-top:18px;padding:14px 16px;border-radius:12px;font-size:14px;line-height:1.7;
-  background:linear-gradient(135deg,rgba(179,27,27,.18),rgba(212,175,55,.08));
-  border:1px solid var(--line-red);color:var(--gold-2);text-align:left;
-}
-.mission b{color:#fff;letter-spacing:.08em}
-.meta-line{margin-top:14px;font-size:13px;color:var(--muted)}
+  /* Modal */
+  .modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .modal.show{display:flex;animation:fade .25s ease}
+  .modal .card{width:100%;max-width:360px;margin:0;text-align:center}
+  .modal h4{margin:0 0 6px;font-family:"Noto Serif TC",serif;color:var(--gold-hi);font-size:19px}
+  .modal p{margin:0 0 14px;color:var(--muted);font-size:14px}
+  .modal .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .modal .row .btn{margin-top:0;min-height:50px;font-size:16px}
 
-.host-entry{text-align:center;margin-top:30px}
-.host-entry .btn-text{opacity:.6}
+  /* Toast */
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);z-index:60;
+    max-width:90vw;padding:12px 18px;border-radius:14px;font-size:15px;opacity:0;pointer-events:none;transition:.3s;
+    background:rgba(20,16,14,.96);border:1px solid var(--line);color:var(--champagne);box-shadow:0 10px 30px rgba(0,0,0,.6)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-/* Toast */
-.toast{
-  position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,30px);
-  background:rgba(24,24,28,.95);border:1px solid var(--gold);color:var(--gold-2);
-  padding:11px 22px;border-radius:999px;font-size:14px;letter-spacing:.06em;
-  opacity:0;pointer-events:none;transition:all .35s ease;z-index:100;white-space:nowrap;
-  box-shadow:0 10px 30px rgba(0,0,0,.5);
-}
-.toast.show{opacity:1;transform:translate(-50%,0)}
+  footer{text-align:center;margin-top:30px;color:#6f6556;font-size:12px;letter-spacing:.12em}
+  footer .stars{color:var(--gold);letter-spacing:.5em}
 
-#copyModal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:20px}
-#copyModal.show{display:flex}
-#copyModal .cm-box{width:100%;max-width:520px;background:#18181c;border:1px solid var(--gold);border-radius:var(--radius);padding:20px}
-#copyModal textarea{width:100%;height:160px;font:13px/1.5 ui-monospace,Menlo,monospace;color:var(--text);background:rgba(0,0,0,.5);border:1px solid var(--line);border-radius:10px;padding:10px;resize:none;-webkit-user-select:text;user-select:text}
-.share-url{-webkit-user-select:all;user-select:all}
-body.join .tabs{display:none}
-.pin-locked{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:46px;padding:0 6px 0 14px;border:1px dashed var(--line);border-radius:12px;color:var(--gold-2);font-size:14px}
-.import-box{width:100%;min-height:90px;font:13px/1.5 ui-monospace,Menlo,monospace;color:var(--text);background:rgba(10,10,12,.6);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:10px 12px;outline:none;resize:vertical}
-.import-box:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.15)}
-#askModal{position:fixed;inset:0;z-index:210;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:20px}
-#askModal.show{display:flex}
-#askModal .cm-box{width:100%;max-width:420px;background:#18181c;border:1px solid var(--gold);border-radius:var(--radius);padding:22px}
-.test-bar{display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:14px;padding:10px 14px;border-radius:12px;border:1px dashed var(--gold);background:rgba(212,175,55,.08);color:var(--gold-2);font-size:13px}
-body.testing .test-bar{display:flex}
-body.testing .host-entry{display:none}
-.test-bar .btn-text{color:var(--gold-2);font-weight:700}
-.fold{border:1px solid var(--line);border-radius:14px;background:rgba(10,10,12,.35)}
-.fold>summary{cursor:pointer;list-style:none;padding:13px 16px;font-weight:500;letter-spacing:.06em;color:var(--gold-2);display:flex;align-items:center;gap:8px}
-.fold>summary::-webkit-details-marker{display:none}
-.fold>summary::after{content:"＋";margin-left:auto;color:var(--gold)}
-.fold[open]>summary::after{content:"－"}
-.fold-body{padding:0 16px 16px}
-.fold.inner{margin-top:14px;background:rgba(255,255,255,.02)}
-.fold.inner>summary{font-size:14px}
-.fold.inner>*:not(summary){margin-left:16px;margin-right:16px}
-.fold.inner>*:last-child{margin-bottom:16px}
-.pill{font-size:11px;font-weight:400;padding:2px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.12);color:var(--muted)}
-.pill.on{border-color:var(--gold);color:var(--gold);background:rgba(212,175,55,.1)}
-.steps{padding-left:22px;font-size:14px;color:var(--text);margin-bottom:12px}
-.steps li{margin-bottom:8px}
-.steps a{color:var(--gold-2)}
-.steps code,.hint code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:rgba(0,0,0,.4);padding:1px 6px;border-radius:5px;color:var(--gold-2)}
-.code{font:11.5px/1.5 ui-monospace,Menlo,monospace;color:#d6d6dc;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:12px;max-height:220px;overflow:auto;white-space:pre;margin-bottom:10px}
-footer{text-align:center;font-size:12px;color:#55555d;margin-top:30px;letter-spacing:.1em}
-
-/* 參與者模式：隱藏主持人分頁 */
-body.guest .host-only{display:none!important}
-body:not(.guest) .guest-only{display:none!important}
+  @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 </style>
 </head>
 <body>
-<div id="snow" aria-hidden="true"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
 
 <div class="wrap">
+  <!-- ===== Header ===== -->
   <header>
-    <div class="eyebrow">Secret Santa</div>
-    <h1 id="hdTitle">聖誕跨年．神秘許願交換禮物</h1>
-    <div class="chips">
-      <span class="chip" id="hdBudget"></span>
-      <span class="chip" id="hdDate"></span>
-      <span class="chip" id="hdCount"></span>
+    <div class="hero-art" aria-hidden="true">
+      <!-- Champagne glass left -->
+      <svg class="glass-l" width="46" height="96" viewBox="0 0 46 96">
+        <defs>
+          <linearGradient id="champ" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#d4af37"/>
+          </linearGradient>
+        </defs>
+        <path d="M10 6 H36 L32 46 Q23 56 14 46 Z" fill="rgba(255,255,255,.06)" stroke="#f5d98b" stroke-width="1.6"/>
+        <path d="M12.5 20 H33.5 L31.2 44 Q23 52 14.8 44 Z" fill="url(#champ)" opacity=".9"/>
+        <circle cx="20" cy="34" r="1.2" fill="#fff"/><circle cx="26" cy="28" r="1" fill="#fff"/><circle cx="23" cy="40" r="1.3" fill="#fff"/>
+        <line x1="23" y1="52" x2="23" y2="86" stroke="#f5d98b" stroke-width="1.6"/>
+        <ellipse cx="23" cy="88" rx="12" ry="3" fill="none" stroke="#f5d98b" stroke-width="1.6"/>
+      </svg>
+      <!-- Tree -->
+      <svg class="tree" width="104" height="120" viewBox="0 0 104 120">
+        <defs>
+          <linearGradient id="treeG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f5d98b"/><stop offset="1" stop-color="#9c7a1f"/>
+          </linearGradient>
+        </defs>
+        <polygon class="twinkle" points="52,2 55.5,11 65,11 57.5,16.5 60.5,26 52,20 43.5,26 46.5,16.5 39,11 48.5,11" fill="#f5d98b"/>
+        <path d="M52 24 L72 52 H62 L82 80 H70 L92 106 H12 L34 80 H22 L42 52 H32 Z" fill="rgba(212,175,55,.08)" stroke="url(#treeG)" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M38 58 Q52 66 68 56 M30 86 Q52 96 76 84" fill="none" stroke="#f5d98b" stroke-width="1" stroke-dasharray="2 4" opacity=".8"/>
+        <circle class="twinkle" cx="46" cy="46" r="3" fill="#e0313f"/>
+        <circle class="twinkle d2" cx="60" cy="66" r="3.2" fill="#f5d98b"/>
+        <circle class="twinkle d3" cx="40" cy="74" r="3" fill="#f5d98b"/>
+        <circle class="twinkle" cx="66" cy="92" r="3.4" fill="#e0313f"/>
+        <circle class="twinkle d2" cx="34" cy="96" r="3" fill="#e0313f"/>
+        <circle class="twinkle d3" cx="54" cy="84" r="2.6" fill="#fff3c4"/>
+        <rect x="46" y="106" width="12" height="12" rx="2" fill="#5a0716" stroke="#d4af37" stroke-width="1.4"/>
+      </svg>
+      <!-- Champagne glass right -->
+      <svg class="glass-r" width="46" height="96" viewBox="0 0 46 96">
+        <path d="M10 6 H36 L32 46 Q23 56 14 46 Z" fill="rgba(255,255,255,.06)" stroke="#f5d98b" stroke-width="1.6"/>
+        <path d="M12.5 20 H33.5 L31.2 44 Q23 52 14.8 44 Z" fill="url(#champ)" opacity=".9"/>
+        <circle cx="21" cy="30" r="1" fill="#fff"/><circle cx="27" cy="38" r="1.3" fill="#fff"/><circle cx="19" cy="42" r="1" fill="#fff"/>
+        <line x1="23" y1="52" x2="23" y2="86" stroke="#f5d98b" stroke-width="1.6"/>
+        <ellipse cx="23" cy="88" rx="12" ry="3" fill="none" stroke="#f5d98b" stroke-width="1.6"/>
+      </svg>
     </div>
+    <div class="eyebrow">Merry Christmas &amp; Happy New Year</div>
+    <h1>聖誕新年和平<br>交換禮物 <span class="part">part2</span></h1>
+    <div class="divider">✦</div>
   </header>
 
+  <!-- ===== Rules ===== -->
+  <section class="card rules" aria-label="遊戲規則">
+    <svg class="gift-deco" viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="8" y="26" width="48" height="32" rx="3" fill="#b3122e" stroke="#f5d98b" stroke-width="1.5"/>
+      <rect x="5" y="18" width="54" height="10" rx="2" fill="#d21f37" stroke="#f5d98b" stroke-width="1.5"/>
+      <rect x="28" y="18" width="8" height="40" fill="#d4af37"/>
+      <path d="M32 18 C22 4 10 10 18 17 Z M32 18 C42 4 54 10 46 17 Z" fill="#d4af37" stroke="#f5d98b" stroke-width="1"/>
+    </svg>
+    <h2>
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 6.9H22l-6 4.4 2.3 7L12 16l-6.3 4.3 2.3-7-6-4.4h7.4z" fill="#f5d98b"/></svg>
+      遊戲規則
+    </h2>
+    <div class="budget">
+      <span class="label">禮物預算</span>
+      <span class="amount">$1000<small>（±$200）</small></span>
+    </div>
+    <p class="rule-text">
+      請使用 <span class="hl">「注音」</span> 寫下你的許願禮物，同時用
+      <span class="hl">「三個形容詞」</span> 給予小天使線索！
+    </p>
+  </section>
+
+  <!-- ===== Tabs ===== -->
   <nav class="tabs" role="tablist">
-    <button class="tab host-only" data-tab="setup">活動設定<small>主持人</small></button>
-    <button class="tab host-only" data-tab="match">配對分享<small>主持人</small></button>
-    <button class="tab" data-tab="angel">我是小天使<small>查詢小主人</small></button>
+    <button class="tab active" role="tab" aria-selected="true" data-tab="wish">🎁 填寫許願清單</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="angel">👼 搜尋我的小天使</button>
   </nav>
 
-  <!-- ========== 分頁一：活動設定 ========== -->
-  <section class="panel host-only" id="panel-setup">
-    <div class="card">
-      <div class="card-title"><span class="ico">✦</span>活動資訊</div>
-      <label class="f"><span>活動名稱</span>
-        <input id="evName" type="text" maxlength="40" placeholder="聖誕跨年．神秘許願交換禮物">
-      </label>
-      <div class="row">
-        <label class="f"><span>預算金額</span>
-          <input id="evBudget" type="text" maxlength="20" placeholder="NT$ 1,000">
-        </label>
-        <label class="f"><span>交換日期</span>
-          <input id="evDate" type="date">
-        </label>
+  <!-- ===== Panel 1: Wish ===== -->
+  <section id="panel-wish" class="panel active" role="tabpanel">
+    <div class="card" id="wishCard">
+      <form id="wishForm" novalidate>
+        <h3 class="section-title">許下你的聖誕願望</h3>
+        <p class="section-sub">以下欄位全部必填 ✦</p>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="name"><span class="num">1</span>姓名 <span class="req">*</span></label>
+            <input type="text" id="name" name="name" maxlength="20" autocomplete="name" placeholder="你的名字">
+          </div>
+          <div class="field">
+            <label for="pin"><span class="num">2</span>PIN 碼 <span class="req">*</span></label>
+            <input type="tel" id="pin" name="pin" class="pin-input" inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="off" placeholder="••••">
+          </div>
+          <div class="hint row-hint">🔑 PIN 碼用來 12/26 查詢小天使，請務必記住</div>
+        </div>
+
+        <div class="field">
+          <label for="gift"><span class="num">3</span>許願禮物（請用注音輸入！）<span class="req">*</span></label>
+          <input type="text" id="gift" name="gift" maxlength="80" autocomplete="off" placeholder="例如 ㄒㄧㄤ ㄈㄣ ㄌㄚˋ ㄓㄨˊ">
+          <div class="hint" id="giftHint">只能用注音喔，不要偷打中文字 🤫</div>
+        </div>
+
+        <div class="field">
+          <label><span class="num">4</span>三個形容詞線索 <span class="req">*</span></label>
+          <div class="adj-grid">
+            <div class="adj-row"><span class="tagnum">i</span><input type="text" id="adj1" maxlength="20" placeholder="例如 療癒" aria-label="形容詞 1"></div>
+            <div class="adj-row"><span class="tagnum">ii</span><input type="text" id="adj2" maxlength="20" placeholder="例如 冬天必備" aria-label="形容詞 2"></div>
+            <div class="adj-row"><span class="tagnum">iii</span><input type="text" id="adj3" maxlength="20" placeholder="例如 放在房間" aria-label="形容詞 3"></div>
+          </div>
+        </div>
+
+        <div class="err" id="wishErr"></div>
+        <button type="submit" class="btn" id="submitBtn">送出我的願望 ✦</button>
+      </form>
+
+      <div class="success" id="wishSuccess">
+        <svg width="84" height="84" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="8" y="26" width="48" height="32" rx="3" fill="#b3122e" stroke="#f5d98b" stroke-width="1.5"/>
+          <rect x="5" y="18" width="54" height="10" rx="2" fill="#d21f37" stroke="#f5d98b" stroke-width="1.5"/>
+          <rect x="28" y="18" width="8" height="40" fill="#d4af37"/>
+          <path d="M32 18 C22 4 10 10 18 17 Z M32 18 C42 4 54 10 46 17 Z" fill="#d4af37" stroke="#f5d98b" stroke-width="1"/>
+          <circle class="twinkle" cx="54" cy="10" r="2" fill="#f5d98b"/><circle class="twinkle d2" cx="10" cy="8" r="1.6" fill="#f5d98b"/>
+        </svg>
+        <div class="big">願望已送達聖誕老人！</div>
+        <p id="successName">謝謝你參加這次的交換禮物 🎄</p>
+        <p style="color:var(--muted);font-size:14px">你的小天使正在路上，期待 12/26 揭曉吧！</p>
+        <div class="pin-remind">
+          <small>你的 PIN 碼，請務必記住（可以截圖）</small>
+          <div class="pin-show" id="pinShow">----</div>
+          <small>12/26 要用「姓名 + PIN 碼」查詢你的小天使</small>
+        </div>
+        <button class="btn ghost" id="againBtn" type="button">再填一份（幫朋友填）</button>
       </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><span class="ico">❦</span>參與者與許願清單<span class="count" id="pplCount"></span></div>
-      <p class="hint">每人設定一組 4 位數 PIN 碼（查詢時用），並填 1～3 個願望。參考網址可貼購物連結。</p>
-      <div id="people"></div>
-      <button class="btn btn-ghost btn-block" id="addPerson">＋ 新增參與者</button>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><span class="ico">✉</span>讓朋友自己填願望</div>
-      <p class="hint" style="margin-top:0">① 設定雲端收件（只要一次）→ ② 複製報名邀請貼到群組 → ③ 朋友填完按「送出」→ ④ 你按「從雲端載入報名」。PIN 由本人設定，主持人也看不到。</p>
-      <div class="preview-warn stale" style="display:none;margin:0 0 12px">⚠️ 目前是預覽環境，報名網址朋友打不開、也連不到雲端。請先上傳到 GitHub Pages 再用。</div>
-
-      <details class="fold" id="cloudFold">
-        <summary>☁️ 雲端收件設定 <span class="pill" id="cloudPill">未設定</span></summary>
-        <div class="fold-body">
-          <label class="f"><span>Apps Script 網址（結尾是 /exec）</span>
-            <input id="cloudApi" type="url" placeholder="https://script.google.com/macros/s/……/exec" autocomplete="off">
-          </label>
-          <label class="f"><span>主持人密語（和程式碼裡的 HOST_KEY 一樣）</span>
-            <input id="cloudKey" type="text" placeholder="只有你知道的一串字" autocomplete="off">
-          </label>
-          <button class="btn btn-ghost btn-block" id="cloudTest">測試連線</button>
-          <details class="fold inner">
-            <summary>📖 第一次設定教學（約 10 分鐘）</summary>
-            <ol class="steps">
-              <li>用<b>個人 Gmail 帳號</b>到 <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a> 建立一份空白試算表（名稱隨意，例如「交換禮物報名」）。</li>
-              <li>上方選單「擴充功能 → Apps Script」。把編輯器裡原本的內容全部刪掉，貼上下面的程式碼。</li>
-              <li>把程式碼第一行的 <code>HOST_KEY</code> 改成你自己的密語，按儲存（磁碟圖示）。</li>
-              <li>右上角「部署 → 新增部署作業」→ 齒輪選「網頁應用程式」→「執行身分」選<b>我</b>、「誰可以存取」選<b>所有人</b> → 部署。</li>
-              <li>第一次會要求授權：選你的帳號 → 看到「Google 尚未驗證這個應用程式」時按「進階」→「前往（不安全）」→「允許」。這是你自己的程式，可以放心。</li>
-              <li>複製「網頁應用程式」網址（結尾是 <code>/exec</code>），貼到上面欄位，再填入同一組密語，按「測試連線」。</li>
-            </ol>
-            <pre class="code" id="gasView"></pre>
-            <button class="btn btn-gold btn-block" id="copyGas">複製 Apps Script 程式碼</button>
-            <p class="hint" style="margin:10px 0 0">之後若修改程式碼，要到「部署 → 管理部署作業 → 編輯 → 版本：新版本」再部署一次才會生效。</p>
-          </details>
-        </div>
-      </details>
-
-      <div class="btn-row" style="margin-top:14px">
-        <button class="btn btn-gold" id="copyJoin">複製報名邀請</button>
-      </div>
-      <button class="btn btn-primary btn-block btn-lg" id="cloudLoad" style="margin-top:10px">☁️ 從雲端載入報名</button>
-      <button class="btn btn-ghost btn-block" id="testJoin" style="margin-top:10px">🧪 先試填一次報名表（看朋友會看到什麼）</button>
-
-      <details class="fold" id="manualFold" style="margin-top:14px">
-        <summary>✉️ 手動貼上報名碼（備用）</summary>
-        <div class="fold-body">
-          <label class="f" style="margin-bottom:10px"><span>朋友送出失敗時，會改給你一段報名碼，貼在這裡（可一次貼很多段）</span>
-            <textarea id="importBox" class="import-box" placeholder="🎁SANTA:xxxxxxxx…"></textarea>
-          </label>
-          <button class="btn btn-primary btn-block" id="doImport">匯入報名碼</button>
-        </div>
-      </details>
-    </div>
-    <p class="hint" style="text-align:center;margin-top:4px">✓ 草稿會自動暫存在這支手機／電腦的瀏覽器中</p>
-  </section>
-
-  <!-- ========== 分頁二：配對與分享 ========== -->
-  <section class="panel host-only" id="panel-match">
-    <div class="card">
-      <div class="card-title"><span class="ico">✧</span>配對前檢查</div>
-      <ul class="checks" id="checks"></ul>
-      <button class="btn btn-primary btn-block btn-lg" id="doMatch">🎁 開始秘密配對</button>
-      <div class="secret-note"><span>🔒</span><span>配對結果完全不會顯示在這裡，主持人也能安心一起玩。每次按下都會重新抽籤。</span></div>
-    </div>
-
-    <div class="card" id="shareCard" style="display:none">
-      <div class="card-title"><span class="ico">✦</span>專屬活動分享網址</div>
-      <div class="share-box">
-        <div class="ok-title">✓ 秘密配對完成</div>
-        <div style="font-size:13px;color:var(--muted)" id="shareMeta"></div>
-        <div class="share-url" id="shareUrl"></div>
-        <div class="btn-row">
-          <button class="btn btn-gold btn-lg" id="copyUrl">一鍵複製分享網址</button>
-        </div>
-        <div class="btn-row" style="margin-top:10px">
-          <button class="btn btn-ghost" id="copyInvite">複製邀請文字＋網址</button>
-          <button class="btn btn-ghost" id="nativeShare" style="display:none">分享…</button>
-        </div>
-        <div class="btn-row" style="margin-top:10px">
-          <button class="btn btn-ghost" id="testAngel">🧪 先在這裡試玩查詢小主人</button>
-        </div>
-        <div class="stale preview-warn" style="display:none">⚠️ 你現在是在「預覽環境」打開（例如 Claude 的預覽視窗或直接開檔案），這裡產生的網址朋友打不開。要真的分享，請把 index.html 上傳到 GitHub Pages，用 github.io 的網址打開後再配對。想先試玩可以按上面的「🧪 先在這裡試玩」。</div>
-        <div class="stale" id="staleWarn" style="display:none">⚠️ 活動資料在配對後有修改過，這個網址還是舊資料。請重新按「開始秘密配對」產生新網址。</div>
-      </div>
-      <p class="hint" style="margin-top:14px;margin-bottom:0">貼到 LINE 群組後，朋友點開會直接進入「我是小天使」查詢頁。若重新配對，記得把新網址重新分享、舊網址作廢。</p>
     </div>
   </section>
 
-  <!-- ========== 報名頁：參與者自己填願望 ========== -->
-  <section class="panel" id="panel-join">
-    <div class="test-bar"><span>🧪 試玩模式：這是朋友會看到的畫面</span><button class="btn-text testBack">返回主持人 ←</button></div>
-    <div class="card" id="joinForm">
-      <div class="card-title"><span class="ico">✉</span>填寫我的許願清單</div>
-      <p class="hint" style="margin-top:0" id="jHint">填好後會產生一段「報名碼」，請<b style="color:var(--gold-2)">私訊傳給主持人</b>。PIN 請自己記好，之後查小主人要用。</p>
-      <label class="f"><span>我的名字（請用大家認得的稱呼）</span>
-        <input id="jName" type="text" maxlength="20" placeholder="例如：小明">
-      </label>
-      <div class="row">
-        <label class="f"><span>自訂 4 位數 PIN</span>
-          <input id="jPin" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••">
-        </label>
-        <label class="f"><span>再輸入一次 PIN</span>
-          <input id="jPin2" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••">
-        </label>
+  <!-- ===== Panel 2: Angel ===== -->
+  <section id="panel-angel" class="panel" role="tabpanel">
+    <!-- Countdown -->
+    <div class="card countdown" id="countdownCard">
+      <svg width="140" height="70" viewBox="0 0 140 70" aria-hidden="true">
+        <g fill="#f5d98b">
+          <path class="twinkle" d="M70 4l3 9h9l-7 5.5 2.7 9L70 22l-7.7 5.5 2.7-9L58 13h9z"/>
+          <path class="twinkle d2" d="M30 22l1.8 5h5l-4 3 1.5 5-4.3-3-4.3 3 1.5-5-4-3h5z"/>
+          <path class="twinkle d3" d="M110 22l1.8 5h5l-4 3 1.5 5-4.3-3-4.3 3 1.5-5-4-3h5z"/>
+        </g>
+        <g stroke="#f5d98b" stroke-width="1.4" fill="none" opacity=".75">
+          <path d="M18 52 h16 M26 44 v16 M20.5 46.5 l11 11 M31.5 46.5 l-11 11"/>
+          <path d="M106 52 h16 M114 44 v16 M108.5 46.5 l11 11 M119.5 46.5 l-11 11"/>
+        </g>
+        <rect x="58" y="40" width="24" height="22" rx="2" fill="#b3122e" stroke="#f5d98b"/>
+        <rect x="68" y="40" width="4" height="22" fill="#d4af37"/>
+        <path d="M70 40 C64 32 58 36 63 39.5 Z M70 40 C76 32 82 36 77 39.5 Z" fill="#d4af37"/>
+      </svg>
+      <h3>12/26 開放查詢，敬請期待！</h3>
+      <p>小天使正在悄悄準備中…</p>
+      <div class="cd-grid">
+        <div class="cd-box"><div class="n" id="cdD">0</div><div class="u">天</div></div>
+        <div class="cd-box"><div class="n" id="cdH">00</div><div class="u">時</div></div>
+        <div class="cd-box"><div class="n" id="cdM">00</div><div class="u">分</div></div>
+        <div class="cd-box"><div class="n" id="cdS">00</div><div class="u">秒</div></div>
       </div>
-      <div class="wish-label">許願清單（1～3 個）</div>
-      <div id="jWishes"></div>
-      <div class="err" id="jErr"></div>
-      <button class="btn btn-primary btn-block btn-lg" id="jGo">產生我的報名碼</button>
+      <div class="open-date">開放時間：2026/12/26 00:00（台灣時間）</div>
     </div>
 
-    <div class="card" id="joinDone" style="display:none">
-      <div class="card-title"><span class="ico">✦</span><span id="jDoneTitle">報名碼產生好了</span></div>
-      <div class="share-box">
-        <div class="ok-title" id="jDoneMsg">✓ 請把這段報名碼私訊給主持人</div>
-        <div id="jCodeWrap">
-          <div class="share-url" id="jCode" style="max-height:none"></div>
-          <div class="btn-row"><button class="btn btn-gold btn-lg" id="jCopy">一鍵複製報名碼</button></div>
-        </div>
-        <div class="btn-row" style="margin-top:10px">
-          <button class="btn btn-ghost" id="jShare" style="display:none">分享…</button>
-          <button class="btn btn-ghost" id="jEdit">回去修改</button>
+    <!-- Search -->
+    <div id="searchArea" style="display:none">
+      <div class="test-banner" id="testBanner">🔧 測試中：目前暫時開放查詢（未鎖 12/26 時間）</div>
+      <div class="card">
+        <form id="searchForm" novalidate>
+          <h3 class="section-title">揭曉你的小天使</h3>
+          <p class="section-sub">輸入你填寫時的姓名與 PIN 碼</p>
+          <div class="field-row">
+            <div class="field">
+              <label for="sName">姓名</label>
+              <input type="text" id="sName" maxlength="20" autocomplete="name" placeholder="你的名字">
+            </div>
+            <div class="field">
+              <label for="sPin">PIN 碼</label>
+              <input type="tel" id="sPin" class="pin-input" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+            </div>
+          </div>
+          <div class="err" id="searchErr"></div>
+          <button type="submit" class="btn gold" id="searchBtn">✦ 揭曉小天使 ✦</button>
+        </form>
+      </div>
+
+      <div class="result" id="result">
+        <div class="result-inner">
+          <svg class="ribbon-bow" viewBox="0 0 70 46" aria-hidden="true">
+            <path d="M35 24 C20 2 2 8 10 22 C14 30 28 28 35 24 Z" fill="#d4af37" stroke="#fff0c2" stroke-width="1"/>
+            <path d="M35 24 C50 2 68 8 60 22 C56 30 42 28 35 24 Z" fill="#d4af37" stroke="#fff0c2" stroke-width="1"/>
+            <path d="M31 26 L22 44 L28 42 L32 46 L35 28 Z M39 26 L48 44 L42 42 L38 46 L35 28 Z" fill="#c79f35"/>
+            <circle cx="35" cy="24" r="6" fill="#f5d98b"/>
+          </svg>
+          <div class="r-label">你的小天使（送禮對象）</div>
+          <div class="r-name" id="rName"></div>
+          <div class="r-gift">
+            <div class="r-label">對方的許願禮物（注音）</div>
+            <div class="v" id="rGift"></div>
+          </div>
+          <div class="r-label">三個線索形容詞</div>
+          <div class="badges">
+            <span class="badge" id="rAdj1"></span>
+            <span class="badge" id="rAdj2"></span>
+            <span class="badge" id="rAdj3"></span>
+          </div>
+          <div class="r-foot">噓～這是秘密，記得保密到交換那天喔 🤫</div>
         </div>
       </div>
-      <p class="hint" style="margin-top:14px;margin-bottom:0" id="jDoneHint">🔐 記住你的 PIN！等主持人配對完分享活動網址後，用它來查你的小主人。</p>
+    </div>
+
+    <!-- Hidden admin lock -->
+    <div class="lock-wrap">
+      <button class="lock-btn" id="lockBtn" type="button" aria-label="管理">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.6"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      </button>
     </div>
   </section>
 
-  <!-- ========== 分頁三：我是小天使 ========== -->
-  <section class="panel" id="panel-angel">
-    <div class="test-bar"><span>🧪 試玩模式：這是朋友會看到的畫面</span><button class="btn-text testBack">返回主持人 ←</button></div>
-    <div class="card" id="noData">
-      <div class="empty-state">
-        <div class="big">🎄</div>
-        <p>目前沒有載入活動資料。<br>請從主持人分享到群組的<b style="color:var(--gold-2)">專屬活動網址</b>開啟此頁面。</p>
-      </div>
+  <footer>
+    <div class="stars">✦ ✦ ✦</div>
+    <div>2026 · CHEERS TO A NEW YEAR</div>
+  </footer>
+</div>
+
+<!-- Admin modal -->
+<div class="modal" id="adminModal" role="dialog" aria-modal="true">
+  <div class="card">
+    <h4>🔒 管理者配對</h4>
+    <p>輸入管理者密碼以送出隨機配對請求</p>
+    <input type="password" id="adminPw" inputmode="numeric" maxlength="10" placeholder="密碼" autocomplete="off" style="text-align:center">
+    <div class="err" id="adminErr" style="margin-top:10px"></div>
+    <div class="row">
+      <button class="btn ghost" id="adminCancel" type="button">取消</button>
+      <button class="btn gold" id="adminOk" type="button">確認配對</button>
     </div>
-
-    <div class="card" id="queryCard" style="display:none">
-      <div class="card-title"><span class="ico">✧</span>查詢我的小主人</div>
-      <label class="f"><span>我是誰</span>
-        <select id="qName"><option value="">— 請選擇你的名字 —</option></select>
-      </label>
-      <label class="f"><span>我的 4 位數 PIN 碼</span>
-        <input id="qPin" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••">
-      </label>
-      <div class="err" id="qErr"></div>
-      <button class="btn btn-primary btn-block btn-lg" id="qGo">揭曉我的小主人</button>
-    </div>
-
-    <div class="card" id="giftCard" style="display:none">
-      <div class="gift-stage" id="giftStage">
-        <div class="gift-hint">驗證成功 · 輕點禮物拆開</div>
-        <div class="gift" id="gift" role="button" aria-label="拆開禮物">
-          <div class="glow"></div>
-          <div class="box"></div>
-          <div class="lid"><div class="bow"></div></div>
-        </div>
-        <p style="font-size:12px;color:var(--muted)">確認旁邊沒人偷看再拆喔 🤫</p>
-      </div>
-
-      <div class="reveal" id="reveal">
-        <div class="letter">
-          <div class="seal">✦</div>
-          <div class="reveal-sub" id="rvFrom"></div>
-          <div class="reveal-sub" style="margin-top:6px">你抽到的小主人是</div>
-          <div class="reveal-name" id="rvName"></div>
-          <div class="divider">WISH LIST</div>
-          <ul class="wishlist" id="rvWishes"></ul>
-          <div class="mission">🎀 <b>秘密任務已啟動：</b>禮物包裝好後，上面只寫小主人的名字，千萬別署名喔！</div>
-          <div class="meta-line" id="rvMeta"></div>
-        </div>
-        <button class="btn btn-ghost btn-block btn-lg" id="rvClear" style="margin-top:16px">🙈 看完收起 / 清除畫面</button>
-      </div>
-    </div>
-
-    <div class="host-entry guest-only">
-      <button class="btn-text" id="hostEntry">主持人入口</button>
-    </div>
-  </section>
-
-  <footer>✦ MERRY CHRISTMAS & HAPPY NEW YEAR ✦</footer>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
-<script type="text/plain" id="gasSrc">const HOST_KEY = '請改成你的主持人密語';  // ← 改成只有你知道的密語
-
-// ===== 小天使交換禮物：報名收件程式（貼到 Google 試算表的 Apps Script） =====
-const SHEET_NAME = '報名';
-
-function getSheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sh = ss.getSheetByName(SHEET_NAME);
-  if (!sh) {
-    sh = ss.insertSheet(SHEET_NAME);
-    sh.appendRow(['送出時間', '名字', '願望 1', '願望 2', '願望 3', '報名碼（請勿修改）']);
-    sh.setFrozenRows(1);
-  }
-  return sh;
-}
-
-function json_(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-// 避免文字被試算表當成公式
-function safe_(v) {
-  v = String(v || '').slice(0, 300);
-  return /^[=+\-@]/.test(v) ? "'" + v : v;
-}
-
-// 朋友按「送出報名」時呼叫
-function doPost(e) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
-  try {
-    const d = JSON.parse(e.postData.contents);
-    const code = String(d.code || '');
-    if (!/SANTA:[A-Za-z0-9_-]+$/.test(code) || code.length > 5000) {
-      return json_({ ok: false, error: 'bad code' });
-    }
-    const w = (d.w || []).slice(0, 3).map(x => [x[0], x[1]].filter(Boolean).join(' / '));
-    getSheet_().appendRow([new Date(), safe_(d.n), safe_(w[0]), safe_(w[1]), safe_(w[2]), code]);
-    return json_({ ok: true });
-  } catch (err) {
-    return json_({ ok: false, error: String(err) });
-  } finally {
-    lock.releaseLock();
-  }
-}
-
-// 主持人按「從雲端載入報名」時呼叫（需要密語）
-function doGet(e) {
-  if (HOST_KEY === '請改成你的主持人密語') return json_({ ok: false, error: 'set key' });
-  if (!e || !e.parameter || e.parameter.key !== HOST_KEY) return json_({ ok: false, error: 'bad key' });
-  const rows = getSheet_().getDataRange().getValues().slice(1);
-  return json_({ ok: true, codes: rows.map(r => String(r[5] || '')).filter(Boolean) });
-}
-</script>
-
 <script>
-(() => {
-  'use strict';
-  const DRAFT_KEY = 'secretSanta.draft.v1';
-  const MAX_WISH = 3;
-  const DEFAULT_NAME = '聖誕跨年．神秘許願交換禮物';
-  const DEFAULT_BUDGET = 'NT$ 1,000';
-  const $ = s => document.querySelector(s);
-  const $$ = s => Array.from(document.querySelectorAll(s));
+(function(){
+  const API = "https://script.google.com/macros/s/AKfycbzzXEWYySVS1pKWqmO3ssQC16RbwvN5_ZV0UfbthKX9dYW6rphkg4iiQioxhmYbQcXcyQ/exec";
+  const OPEN_TIME = new Date("2026-12-26T00:00:00+08:00").getTime();
+  const ADMIN_KEY = "1225";
 
-  /* ---------- 工具 ---------- */
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const linkify = text => esc(text).replace(/(https?:\/\/[^\s<]+)/g, u => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
-  const uid = () => Math.random().toString(36).slice(2, 10);
-  function randInt(max){ const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % max; }
-  function randStr(n){ let s=''; while(s.length<n) s += randInt(36).toString(36); return s; }
-  // cyrb53 雜湊（用來混淆 PIN 與配對結果，避免直接解碼網址就看到答案）
-  function cyrb53(str, seed = 0){
-    let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
-    for (let i = 0, ch; i < str.length; i++){
-      ch = str.charCodeAt(i);
-      h1 = Math.imul(h1 ^ ch, 2654435761);
-      h2 = Math.imul(h2 ^ ch, 1597334677);
-    }
-    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-    return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+  // 測試模式：網址加上 ?test=1 即可略過 12/26 限制
+  const params = new URLSearchParams(location.search);
+  // ⚠️ 暫時開放：FORCE_OPEN = true 時不鎖時間，測試完改回 false 即恢復 12/26 00:00 開放
+  const FORCE_OPEN = true;
+  const TEST_MODE = FORCE_OPEN || params.get("test") === "1";
+
+  const $ = (id) => document.getElementById(id);
+
+  /* ---------- Toast ---------- */
+  let toastTimer;
+  function toast(msg, ms = 2800){
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), ms);
   }
-  function keyOf(pin, salt){
-    return {
-      h: cyrb53(`${pin}|${salt}`, 11).toString(36),
-      x: cyrb53(`${salt}#${pin}`, 29) % 65536
+
+  /* ---------- Tabs ---------- */
+  document.querySelectorAll(".tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(b => { b.classList.remove("active"); b.setAttribute("aria-selected","false"); });
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      btn.setAttribute("aria-selected","true");
+      $("panel-" + btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  /* ---------- Helpers ---------- */
+  const ZHUYIN = /[\u3105-\u312F\u31A0-\u31BF]/;
+  const HAN = /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/;
+  const onlyDigits = (el) => el.addEventListener("input", () => { el.value = el.value.replace(/\D/g, "").slice(0, 4); });
+  onlyDigits($("pin")); onlyDigits($("sPin"));
+
+  function showErr(el, msg){ el.textContent = msg; el.classList.add("show"); }
+  function hideErr(el){ el.classList.remove("show"); }
+
+  document.querySelectorAll("input").forEach(i => i.addEventListener("input", () => i.classList.remove("invalid")));
+
+  $("gift").addEventListener("input", (e) => {
+    const v = e.target.value;
+    const h = $("giftHint");
+    if (HAN.test(v)) { h.textContent = "偵測到中文字！請改用注音喔 ✋"; h.classList.add("warn"); }
+    else { h.textContent = "只能用注音喔，不要偷打中文字 🤫"; h.classList.remove("warn"); }
+  });
+
+  /* ---------- Submit wish ---------- */
+  $("wishForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = $("wishErr"); hideErr(err);
+    const data = {
+      name: $("name").value.trim(),
+      pin:  $("pin").value.trim(),
+      gift: $("gift").value.trim(),
+      adj1: $("adj1").value.trim(),
+      adj2: $("adj2").value.trim(),
+      adj3: $("adj3").value.trim()
     };
-  }
-  // UTF-8 安全的 Base64（URL-safe）
-  function b64e(str){
-    const bytes = new TextEncoder().encode(str);
-    let bin = ''; for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-    return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-  }
-  function b64d(s){
-    s = s.replace(/-/g,'+').replace(/_/g,'/'); while (s.length % 4) s += '=';
-    const bin = atob(s); const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return new TextDecoder().decode(bytes);
-  }
-  // Derangement：確保沒有人抽到自己
-  function derange(n){
-    let a;
-    do {
-      a = Array.from({length:n}, (_, i) => i);
-      for (let i = n - 1; i > 0; i--){ const j = randInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
-    } while (a.some((v, i) => v === i));
-    return a;
-  }
-  function fmtDate(d){
-    if (!d) return '';
-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d); if (!m) return d;
-    const dt = new Date(+m[1], +m[2]-1, +m[3]);
-    const wk = '日一二三四五六'[dt.getDay()];
-    return `${+m[2]} 月 ${+m[3]} 日（${wk}）`;
-  }
-  let toastT;
-  function toast(msg){
-    const t = $('#toast'); t.textContent = msg; t.classList.add('show');
-    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200);
-  }
-  function execCopy(text){
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px';
-    document.body.appendChild(ta);
-    // iOS Safari / LINE 內建瀏覽器需要用 Range 選取
-    const range = document.createRange(); range.selectNodeContents(ta);
-    const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
-    ta.setSelectionRange(0, text.length);
-    let ok = false; try { ok = document.execCommand('copy'); } catch(_){}
-    sel.removeAllRanges(); ta.remove();
-    return ok;
-  }
-  async function copyText(text){
-    // 先試同步的 execCommand（在 LINE / iOS 內建瀏覽器最穩），再試 Clipboard API
-    if (execCopy(text)) return true;
-    try {
-      if (navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(text); return true; }
-    } catch(e){}
-    showManualCopy(text);
-    return null; // 已改用手動複製視窗
-  }
-  // 自動複製被瀏覽器擋住時：跳出可長按複製的視窗
-  function showManualCopy(text){
-    let m = document.getElementById('copyModal');
-    if (!m){
-      m = document.createElement('div'); m.id = 'copyModal';
-      m.innerHTML = `
-        <div class="cm-box">
-          <div class="card-title" style="margin-bottom:8px"><span class="ico">✦</span>請手動複製</div>
-          <p class="hint" style="margin:0 0 10px">這個瀏覽器不允許自動複製。請<b style="color:var(--gold-2)">長按下方文字 → 全選 → 拷貝</b>。</p>
-          <textarea readonly id="cmText"></textarea>
-          <button class="btn btn-primary btn-block" id="cmClose" style="margin-top:12px">完成</button>
-        </div>`;
-      document.body.appendChild(m);
-      m.addEventListener('click', e => { if (e.target === m || e.target.id === 'cmClose') m.classList.remove('show'); });
+
+    const missing = [];
+    ["name","pin","gift","adj1","adj2","adj3"].forEach(k => {
+      if (!data[k]) { $(k).classList.add("invalid"); missing.push(k); }
+    });
+    if (missing.length) { showErr(err, "還有欄位沒填完喔！所有欄位都是必填 ✦"); $(missing[0]).focus(); return; }
+    if (!/^\d{4}$/.test(data.pin)) { $("pin").classList.add("invalid"); showErr(err, "PIN 碼需要是 4 位數字"); $("pin").focus(); return; }
+    if (HAN.test(data.gift) || !ZHUYIN.test(data.gift)) {
+      $("gift").classList.add("invalid"); showErr(err, "許願禮物請用「注音」輸入，不可以出現中文字喔！"); $("gift").focus(); return;
     }
-    const ta = m.querySelector('#cmText');
-    ta.value = text;
-    m.classList.add('show');
-    setTimeout(() => { ta.focus(); ta.select(); ta.setSelectionRange(0, text.length); }, 50);
+
+    const btn = $("submitBtn");
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>正在送往北極…';
+
+    try {
+      await fetch(API, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "submit", ...data })
+      });
+      // no-cors 無法讀取回應內容，沒有拋錯即視為已送出
+      try { localStorage.setItem("xmas_name", data.name); } catch(_) {}
+      $("successName").textContent = `${data.name}，謝謝你參加這次的交換禮物 🎄`;
+      $("pinShow").textContent = data.pin;
+      $("wishForm").style.display = "none";
+      $("wishSuccess").classList.add("show");
+      $("wishCard").scrollIntoView({ behavior: "smooth", block: "start" });
+      burst();
+    } catch (ex) {
+      showErr(err, "送出失敗，請檢查網路後再試一次 🙏");
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = "送出我的願望 ✦";
+    }
+  });
+
+  $("againBtn").addEventListener("click", () => {
+    $("wishForm").reset();
+    $("wishSuccess").classList.remove("show");
+    $("wishForm").style.display = "block";
+    $("giftHint").classList.remove("warn");
+    $("giftHint").textContent = "只能用注音喔，不要偷打中文字 🤫";
+  });
+
+  /* ---------- Countdown / open gate ---------- */
+  const pad = (n) => String(n).padStart(2, "0");
+  function tick(){
+    const diff = OPEN_TIME - Date.now();
+    if (diff <= 0 || TEST_MODE) {
+      $("countdownCard").style.display = "none";
+      $("searchArea").style.display = "block";
+      if (TEST_MODE && diff > 0) $("testBanner").classList.add("show");
+      return false;
+    }
+    const s = Math.floor(diff / 1000);
+    $("cdD").textContent = Math.floor(s / 86400);
+    $("cdH").textContent = pad(Math.floor(s % 86400 / 3600));
+    $("cdM").textContent = pad(Math.floor(s % 3600 / 60));
+    $("cdS").textContent = pad(s % 60);
+    return true;
   }
+  if (tick()) {
+    const timer = setInterval(() => { if (!tick()) clearInterval(timer); }, 1000);
+  }
+  try { const n = localStorage.getItem("xmas_name"); if (n) $("sName").value = n; } catch(_) {}
 
-  // 偵測是否在預覽環境（iframe 內或直接開檔案），這時產生的網址朋友打不開
-  const isPreview = (() => {
-    if (!/^https?:$/.test(location.protocol)) return true;
-    try { return window.self !== window.top; } catch(e){ return true; }
-  })();
-  if (isPreview) document.querySelectorAll('.preview-warn').forEach(el => el.style.display = '');
+  /* ---------- Search angel ---------- */
+  $("searchForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = $("searchErr"); hideErr(err);
+    $("result").classList.remove("show");
+    const name = $("sName").value.trim();
+    const pin = $("sPin").value.trim();
+    if (!name) { $("sName").classList.add("invalid"); showErr(err, "請輸入姓名"); return; }
+    if (!/^\d{4}$/.test(pin)) { $("sPin").classList.add("invalid"); showErr(err, "請輸入 4 位數 PIN 碼"); return; }
 
-  function ask(msg, okText = '確定'){
-    return new Promise(res => {
-      let m = document.getElementById('askModal');
-      if (!m){
-        m = document.createElement('div'); m.id = 'askModal';
-        m.innerHTML = `<div class="cm-box"><p id="askMsg" style="white-space:pre-line;margin-bottom:16px"></p>
-          <div class="btn-row"><button class="btn btn-ghost" id="askNo">取消</button><button class="btn btn-primary" id="askYes"></button></div></div>`;
-        document.body.appendChild(m);
+    const btn = $("searchBtn");
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner" style="border-color:rgba(42,26,5,.3);border-top-color:#2a1a05"></span>拆禮物中…';
+
+    try {
+      const url = `${API}?name=${encodeURIComponent(name)}&pin=${encodeURIComponent(pin)}`;
+      const res = await fetch(url, { method: "GET", redirect: "follow" });
+      const json = await res.json();
+      if (json && json.status === "success") {
+        $("rName").textContent = json.targetName || "—";
+        $("rGift").textContent = json.targetGift || "—";
+        $("rAdj1").textContent = json.targetAdj1 || "—";
+        $("rAdj2").textContent = json.targetAdj2 || "—";
+        $("rAdj3").textContent = json.targetAdj3 || "—";
+        $("result").classList.add("show");
+        setTimeout(() => $("result").scrollIntoView({ behavior: "smooth", block: "center" }), 120);
+        burst();
+      } else {
+        showErr(err, (json && json.message) ? json.message : "找不到資料，請確認姓名與 PIN 碼是否正確，或配對尚未完成喔！");
       }
-      m.querySelector('#askMsg').textContent = msg;
-      m.querySelector('#askYes').textContent = okText;
-      const done = v => { m.classList.remove('show'); res(v); };
-      m.querySelector('#askYes').onclick = () => done(true);
-      m.querySelector('#askNo').onclick = () => done(false);
-      m.onclick = e => { if (e.target === m) done(false); };
-      m.classList.add('show');
-    });
-  }
-
-  /* ---------- 金粉細雪 ---------- */
-  (function snow(){
-    const box = $('#snow'); const n = window.innerWidth < 600 ? 28 : 46;
-    let html = '';
-    for (let i = 0; i < n; i++){
-      const size = (Math.random() * 2.6 + 1).toFixed(1);
-      const op = (Math.random() * .45 + .15).toFixed(2);
-      const dur = (Math.random() * 14 + 12).toFixed(1);
-      const delay = (-Math.random() * 26).toFixed(1);
-      const sway = (Math.random() * 60 - 30).toFixed(0);
-      const w = Math.random() < .35 ? 'w' : '';
-      html += `<i class="${w}" style="left:${(Math.random()*100).toFixed(2)}%;width:${size}px;height:${size}px;opacity:${op};animation-duration:${dur}s;animation-delay:${delay}s;--sway:${sway}px;${size>2.6?'box-shadow:0 0 6px rgba(243,229,171,.6);':''}"></i>`;
+    } catch (ex) {
+      showErr(err, "查詢失敗，請稍後再試一次 🙏");
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = "✦ 揭曉小天使 ✦";
     }
-    box.innerHTML = html;
-  })();
+  });
 
-  /* ---------- 草稿狀態 ---------- */
-  const blankPerson = () => ({ id: uid(), name: '', pin: '', wishes: [{ item: '', note: '' }] });
-  function loadDraft(){
+  /* ---------- Admin ---------- */
+  const modal = $("adminModal");
+  $("lockBtn").addEventListener("click", () => {
+    $("adminPw").value = ""; hideErr($("adminErr"));
+    modal.classList.add("show");
+    setTimeout(() => $("adminPw").focus(), 100);
+  });
+  $("adminCancel").addEventListener("click", () => modal.classList.remove("show"));
+  modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("show"); });
+  $("adminPw").addEventListener("keydown", (e) => { if (e.key === "Enter") $("adminOk").click(); });
+
+  $("adminOk").addEventListener("click", async () => {
+    const pw = $("adminPw").value.trim();
+    if (pw !== ADMIN_KEY) { showErr($("adminErr"), "密碼錯誤"); return; }
+    const btn = $("adminOk");
+    btn.disabled = true; btn.textContent = "送出中…";
     try {
-      const d = JSON.parse(localStorage.getItem(DRAFT_KEY));
-      if (d && Array.isArray(d.people)) return d;
-    } catch(e){}
-    return { event: { name: DEFAULT_NAME, budget: DEFAULT_BUDGET, date: '' }, people: [blankPerson(), blankPerson(), blankPerson()], share: null };
-  }
-  let draft = loadDraft();
-  function saveDraft(){ try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch(e){} }
-  const sigOf = () => JSON.stringify([draft.event, draft.people.map(p => [p.name.trim(), p.pin, p.lock ? p.lock.h : '', p.wishes])]);
-
-  /* ---------- 分享資料（從網址讀入） ---------- */
-  let shared = null;
-  function readHash(){
-    const m = /[#&]data=([^&]+)/.exec(location.hash);
-    if (!m) return null;
-    try {
-      const d = JSON.parse(b64d(decodeURIComponent(m[1])));
-      if (!d || !Array.isArray(d.p) || d.p.length < 3 || !d.p.every(x => x.s && x.h)) throw new Error('bad');
-      return d;
-    } catch(e){ toast('分享網址的資料無法讀取，請向主持人確認網址是否完整'); return null; }
-  }
-
-  /* ---------- 分頁切換 ---------- */
-  function showTab(name){
-    $$('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
-    $$('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
-    if (name === 'match') renderMatch();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-  $$('.tab').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
-
-  /* ---------- Header ---------- */
-  function renderHeader(){
-    let name, budget, date, count;
-    if (document.body.classList.contains('guest') && shared){
-      name = shared.n; budget = shared.b; date = shared.d; count = shared.p.length;
-    } else if (document.body.classList.contains('join') && joinEvent){
-      name = joinEvent.n; budget = joinEvent.b; date = joinEvent.d; count = 0;
-    } else {
-      name = draft.event.name; budget = draft.event.budget; date = draft.event.date;
-      count = draft.people.length;
-    }
-    $('#hdTitle').textContent = name || DEFAULT_NAME;
-    $('#hdBudget').textContent = budget ? '預算 ' + budget : '';
-    $('#hdDate').textContent = date ? '交換日 ' + fmtDate(date) : '';
-    $('#hdCount').textContent = count ? count + ' 位小天使' : '';
-    document.title = (name || DEFAULT_NAME) + ' · Secret Santa';
-  }
-
-  /* ---------- 分頁一：活動設定 ---------- */
-  const evName = $('#evName'), evBudget = $('#evBudget'), evDate = $('#evDate');
-  function fillEvent(){
-    evName.value = draft.event.name || '';
-    evBudget.value = draft.event.budget || '';
-    evDate.value = draft.event.date || '';
-  }
-  [[evName,'name'],[evBudget,'budget'],[evDate,'date']].forEach(([el, k]) => {
-    el.addEventListener('input', () => { draft.event[k] = el.value; saveDraft(); renderHeader(); });
-  });
-
-  const peopleBox = $('#people');
-  function renderPeople(){
-    peopleBox.innerHTML = draft.people.map((p, i) => `
-      <div class="person" data-pid="${p.id}">
-        <div class="person-head">
-          <span class="badge">${i + 1}</span>
-          <span class="who ${p.name.trim() ? '' : 'empty'}">${esc(p.name.trim() || '未命名參與者')}</span>
-          <button class="btn-text" data-act="del-person">刪除</button>
-        </div>
-        <div class="row-3">
-          <label class="f"><span>名字</span>
-            <input type="text" maxlength="20" data-f="name" value="${esc(p.name)}" placeholder="例如：小明">
-          </label>
-          ${p.lock ? `<div class="f"><span style="display:block;font-size:12px;color:var(--muted);letter-spacing:.1em;margin-bottom:6px">查詢 PIN</span>
-            <div class="pin-locked">🔒 本人已設定 <button class="btn-text" data-act="reset-pin">改由我設定</button></div>
-          </div>` : `<label class="f"><span>查詢 PIN（4 位數）</span>
-            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" data-f="pin" value="${esc(p.pin)}" placeholder="0000" autocomplete="off">
-          </label>`}
-        </div>
-        <div class="wish-label">許願清單 ${p.wishes.length}/${MAX_WISH}</div>
-        ${p.wishes.map((w, wi) => `
-          <div class="wish">
-            <input type="text" maxlength="40" data-f="item" data-wi="${wi}" value="${esc(w.item)}" placeholder="願望 ${wi + 1}：品項名稱">
-            <input type="text" maxlength="300" data-f="note" data-wi="${wi}" value="${esc(w.note)}" placeholder="參考網址 / 備註">
-            <button class="icon-btn" data-act="del-wish" data-wi="${wi}" aria-label="刪除願望">×</button>
-          </div>`).join('')}
-        ${p.wishes.length < MAX_WISH ? `<button class="btn-text" data-act="add-wish" style="color:var(--gold)">＋ 再加一個願望</button>` : ''}
-      </div>`).join('');
-    $('#pplCount').textContent = draft.people.length + ' 人';
-    renderHeader();
-  }
-  const findPerson = el => draft.people.find(p => p.id === el.closest('.person')?.dataset.pid);
-
-  peopleBox.addEventListener('input', e => {
-    const el = e.target, f = el.dataset.f; if (!f) return;
-    const p = findPerson(el); if (!p) return;
-    if (f === 'pin'){ el.value = el.value.replace(/\D/g, '').slice(0, 4); p.pin = el.value; }
-    else if (f === 'name'){
-      p.name = el.value;
-      const who = el.closest('.person').querySelector('.who');
-      who.textContent = p.name.trim() || '未命名參與者'; who.classList.toggle('empty', !p.name.trim());
-      renderHeader();
-    }
-    else { p.wishes[+el.dataset.wi][f] = el.value; }
-    saveDraft();
-  });
-  peopleBox.addEventListener('click', async e => {
-    const btn = e.target.closest('[data-act]'); if (!btn) return;
-    const p = findPerson(btn); if (!p) return;
-    const act = btn.dataset.act;
-    if (act === 'del-person'){
-      if (!await ask(`確定要刪除「${p.name.trim() || '未命名參與者'}」嗎？`)) return;
-      draft.people = draft.people.filter(x => x !== p);
-    } else if (act === 'reset-pin'){
-      if (!await ask(`要改由主持人幫「${p.name.trim()}」設定 PIN 嗎？\n（他原本自己設定的 PIN 會失效，記得把新 PIN 私下告訴他）`)) return;
-      delete p.lock; p.pin = '';
-    } else if (act === 'add-wish'){
-      if (p.wishes.length < MAX_WISH) p.wishes.push({ item: '', note: '' });
-    } else if (act === 'del-wish'){
-      p.wishes.splice(+btn.dataset.wi, 1);
-      if (!p.wishes.length) p.wishes.push({ item: '', note: '' });
-    }
-    saveDraft(); renderPeople();
-  });
-  $('#addPerson').addEventListener('click', () => {
-    draft.people.push(blankPerson()); saveDraft(); renderPeople();
-    const last = peopleBox.lastElementChild;
-    last.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    setTimeout(() => last.querySelector('[data-f=name]').focus({ preventScroll: true }), 350);
-  });
-
-  /* ---------- 分頁二：檢查與配對 ---------- */
-  function validate(){
-    const items = []; const ppl = draft.people; let ok = true;
-    const add = (cls, text) => { items.push({ cls, text }); if (cls === 'bad') ok = false; };
-    ppl.length >= 3 ? add('ok', `參與人數 ${ppl.length} 人（至少 3 人）`) : add('bad', `參與人數只有 ${ppl.length} 人，至少需要 3 人`);
-    const noName = ppl.map((p, i) => !p.name.trim() ? `第 ${i + 1} 位` : null).filter(Boolean);
-    noName.length ? add('bad', `尚未填寫名字：${noName.join('、')}`) : (ppl.length && add('ok', '每個人都有填寫名字'));
-    const names = ppl.map(p => p.name.trim()).filter(Boolean);
-    const dup = [...new Set(names.filter((n, i) => names.indexOf(n) !== i))];
-    if (dup.length) add('bad', `名字重複：${dup.join('、')}（請加上區別，例如「小明A」）`);
-    const badPin = ppl.filter(p => !p.lock && !/^\d{4}$/.test(p.pin)).map((p, i) => p.name.trim() || `第 ${ppl.indexOf(p) + 1} 位`);
-    badPin.length ? add('bad', `PIN 碼不是 4 位數字：${badPin.join('、')}`) : (ppl.length && add('ok', '每個人都有設定 4 位數 PIN 碼'));
-    const noWish = ppl.filter(p => !p.wishes.some(w => w.item.trim() || w.note.trim())).map(p => p.name.trim() || '未命名');
-    noWish.length ? add('warn', `還沒填願望（可配對，但小天使會比較難選）：${noWish.join('、')}`) : (ppl.length && add('ok', '每個人都有許願清單'));
-    return { ok, items };
-  }
-  function renderMatch(){
-    const v = validate();
-    $('#checks').innerHTML = v.items.map(it =>
-      `<li class="${it.cls}"><span class="mk">${it.cls === 'ok' ? '✓' : it.cls === 'bad' ? '!' : '·'}</span><span>${esc(it.text)}</span></li>`).join('');
-    $('#doMatch').disabled = !v.ok;
-    const s = draft.share;
-    if (s && s.url){
-      $('#shareCard').style.display = '';
-      $('#shareUrl').textContent = s.url;
-      $('#shareMeta').textContent = `${s.count} 人 · 產生於 ${new Date(s.at).toLocaleString('zh-TW', { hour12: false })} · 網址長度 ${s.url.length} 字元`;
-      $('#staleWarn').style.display = s.sig !== sigOf() ? '' : 'none';
-    } else {
-      $('#shareCard').style.display = 'none';
-    }
-  }
-  function buildShareData(){
-    const people = draft.people;
-    const perm = derange(people.length);
-    return {
-      v: 2, n: draft.event.name.trim() || DEFAULT_NAME, b: draft.event.budget.trim(), d: draft.event.date,
-      p: people.map((p, i) => {
-        // 本人自己設定 PIN 的：用他報名碼裡的 salt/h/x；主持人代填的：現場產生
-        const salt = p.lock ? p.lock.s : randStr(8);
-        const k = p.lock ? p.lock : keyOf(p.pin, salt);
-        return {
-          n: p.name.trim(),
-          w: p.wishes.filter(w => w.item.trim() || w.note.trim()).map(w => [w.item.trim(), w.note.trim()]),
-          s: salt,
-          h: k.h,
-          t: perm[i] ^ k.x
-        };
-      })
-    };
-  }
-  $('#doMatch').addEventListener('click', async () => {
-    const v = validate(); if (!v.ok){ renderMatch(); return; }
-    if (draft.share && !await ask('重新配對會產生新的結果，舊網址就不能再用了。確定要重新配對嗎？')) return;
-    const data = buildShareData();
-    const base = location.href.split('#')[0];
-    const url = base + '#data=' + b64e(JSON.stringify(data));
-    draft.share = { url, sig: sigOf(), at: Date.now(), count: data.p.length };
-    saveDraft(); renderMatch();
-    toast('🎁 秘密配對完成！');
-    setTimeout(() => $('#shareCard').scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
-  });
-  $('#copyUrl').addEventListener('click', async () => {
-    if (!draft.share) return;
-    const r = await copyText(draft.share.url);
-    if (r) toast('✓ 已複製分享網址，貼到 LINE 群組吧！');
-  });
-  function inviteText(withUrl = true){
-    const e = draft.event;
-    return `🎄【${e.name || DEFAULT_NAME}】🎁\n` +
-      (e.budget ? `💰 預算：${e.budget}\n` : '') +
-      (e.date ? `📅 交換日：${fmtDate(e.date)}\n` : '') +
-      `\n點開下面網址 → 選自己的名字 → 輸入你的 4 位數 PIN 碼，就能看到你的小主人和他的願望清單！\n🤫 看完記得保密喔～` +
-      (withUrl ? `\n\n${draft.share.url}` : '');
-  }
-
-  $('#copyInvite').addEventListener('click', async () => {
-    if (!draft.share) return;
-    const r = await copyText(inviteText());
-    if (r) toast('✓ 已複製邀請文字＋網址');
-  });
-  if (navigator.share){
-    const ns = $('#nativeShare'); ns.style.display = '';
-    ns.addEventListener('click', () => {
-      if (!draft.share) return;
-      navigator.share({ title: draft.event.name || DEFAULT_NAME, text: inviteText(false), url: draft.share.url }).catch(() => {});
-    });
-  }
-
-  /* ---------- 分頁三：我是小天使 ---------- */
-  let fails = 0, lockUntil = 0, lockTimer;
-  function setupAngel(){
-    if (!shared){
-      $('#noData').style.display = ''; $('#queryCard').style.display = 'none'; $('#giftCard').style.display = 'none';
-      return;
-    }
-    $('#noData').style.display = 'none'; $('#queryCard').style.display = '';
-    $('#qName').innerHTML = '<option value="">— 請選擇你的名字 —</option>' +
-      shared.p.map((p, i) => `<option value="${i}">${esc(p.n)}</option>`).join('');
-  }
-  function qError(msg){ $('#qErr').textContent = msg; }
-  $('#qPin').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); qError(''); });
-  $('#qPin').addEventListener('keydown', e => { if (e.key === 'Enter') $('#qGo').click(); });
-  $('#qName').addEventListener('change', () => { qError(''); $('#qPin').focus(); });
-
-  $('#qGo').addEventListener('click', () => {
-    if (!shared) return;
-    const now = Date.now();
-    if (now < lockUntil){ qError(`嘗試太多次了，請 ${Math.ceil((lockUntil - now) / 1000)} 秒後再試`); return; }
-    const sel = $('#qName').value, pin = $('#qPin').value;
-    if (sel === ''){ qError('請先選擇你的名字'); return; }
-    if (!/^\d{4}$/.test(pin)){ qError('請輸入 4 位數 PIN 碼'); return; }
-    const i = +sel, me = shared.p[i], k = keyOf(pin, me.s);
-    const r = me.t ^ k.x;
-    if (k.h !== me.h || !(r >= 0 && r < shared.p.length) || r === i){
-      fails++;
-      $('#qPin').value = '';
-      if (fails >= 5){
-        lockUntil = Date.now() + 30000; fails = 0;
-        const btn = $('#qGo'); btn.disabled = true;
-        clearTimeout(lockTimer); lockTimer = setTimeout(() => { btn.disabled = false; qError(''); }, 30000);
-        qError('PIN 碼錯誤太多次，請 30 秒後再試');
-      } else qError(`PIN 碼不正確（還可以試 ${5 - fails} 次）`);
-      return;
-    }
-    fails = 0;
-    showGift(i, r);
-  });
-
-  function showGift(i, r){
-    const me = shared.p[i], target = shared.p[r];
-    $('#rvFrom').textContent = `親愛的小天使 ${me.n}`;
-    $('#rvName').textContent = target.n;
-    $('#rvWishes').innerHTML = target.w.length
-      ? target.w.map(([item, note]) => `<li><div class="item">${esc(item || '（未填品項）')}</div>${note ? `<div class="note">${linkify(note)}</div>` : ''}</li>`).join('')
-      : `<li style="padding-left:14px;list-style:none" class="no-wish">小主人沒有留下願望，發揮你的創意吧 ✨</li>`;
-    $('#rvWishes').querySelectorAll('.no-wish').forEach(li => li.style.setProperty('counter-increment', 'none'));
-    const meta = [];
-    if (shared.b) meta.push('預算 ' + shared.b);
-    if (shared.d) meta.push('交換日 ' + fmtDate(shared.d));
-    $('#rvMeta').textContent = meta.join('　·　');
-
-    $('#queryCard').style.display = 'none';
-    $('#giftCard').style.display = '';
-    $('#giftStage').style.display = '';
-    $('#gift').classList.remove('open');
-    $('#reveal').classList.remove('show');
-    $('#qPin').value = ''; $('#qPin').blur();
-    $('#giftCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
-  $('#gift').addEventListener('click', () => {
-    const g = $('#gift'); if (g.classList.contains('open')) return;
-    g.classList.add('open');
-    if (navigator.vibrate) navigator.vibrate(30);
-    setTimeout(() => {
-      $('#giftStage').style.display = 'none';
-      $('#reveal').classList.add('show');
-      window.scrollTo({ top: $('#giftCard').offsetTop - 80, behavior: 'smooth' });
-    }, 900);
-  });
-  function clearResult(){
-    $('#rvName').textContent = ''; $('#rvWishes').innerHTML = ''; $('#rvFrom').textContent = '';
-    $('#reveal').classList.remove('show');
-    $('#giftCard').style.display = 'none';
-    $('#qName').value = ''; $('#qPin').value = ''; qError('');
-    $('#queryCard').style.display = '';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    toast('🙈 畫面已清除');
-  }
-  $('#rvClear').addEventListener('click', clearResult);
-  document.addEventListener('visibilitychange', () => {
-    // 切到背景時自動收起結果，避免回來被旁人看到
-    if (document.hidden && $('#giftCard').style.display !== 'none'){
-      $('#rvName').textContent = ''; $('#rvWishes').innerHTML = '';
-      $('#reveal').classList.remove('show'); $('#giftCard').style.display = 'none';
-      $('#qName').value = ''; $('#queryCard').style.display = shared ? '' : 'none';
+      await fetch(API, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "match", adminKey: pw })
+      });
+      modal.classList.remove("show");
+      toast("✨ 已送出隨機配對請求！");
+    } catch (ex) {
+      showErr($("adminErr"), "送出失敗，請檢查網路");
+    } finally {
+      btn.disabled = false; btn.textContent = "確認配對";
     }
   });
 
-  $('#hostEntry').addEventListener('click', async () => {
-    if (!await ask('這是主持人編輯區，一般參與者不需要進入。\n（配對結果不會顯示在那裡）\n\n確定要進入嗎？')) return;
-    document.body.classList.remove('guest');
-    renderHeader(); showTab('setup');
-  });
-
-  /* ---------- 報名：邀請網址 ---------- */
-  const CODE_PREFIX = '🎁SANTA:';
-  const baseUrl = () => location.href.split('#')[0];
-  function joinUrl(){
-    const e = draft.event;
-    const j = { n: e.name.trim() || DEFAULT_NAME, b: e.budget.trim(), d: e.date };
-    if (cloudOk()) j.api = draft.cloud.api.trim();
-    return baseUrl() + '#join=' + b64e(JSON.stringify(j));
+  /* ---------- Snow & sparkles ---------- */
+  const cv = $("snow"), ctx = cv.getContext("2d");
+  let W, H, DPR, flakes = [], sparks = [];
+  function resize(){
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * DPR; cv.height = H * DPR;
+    cv.style.width = W + "px"; cv.style.height = H + "px";
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
-  function joinText(){
-    const e = draft.event;
-    return `🎄【${e.name || DEFAULT_NAME}】報名開始！🎁\n` +
-      (e.budget ? `💰 預算：${e.budget}\n` : '') + (e.date ? `📅 交換日：${fmtDate(e.date)}\n` : '') +
-      (cloudOk()
-        ? `\n請點下面網址，填你的名字、自訂 4 位數 PIN 和 1～3 個願望，按「送出報名」就完成了 🙏\n\n${joinUrl()}`
-        : `\n請點下面網址，填你的名字、自訂 4 位數 PIN 和 1～3 個願望，再把產生的「報名碼」私訊給我 🙏\n\n${joinUrl()}`);
+  resize(); addEventListener("resize", resize);
+  const COUNT = Math.min(70, Math.round(innerWidth / 7));
+  for (let i = 0; i < COUNT; i++) flakes.push(newFlake(true));
+  function newFlake(init){
+    const gold = Math.random() < .22;
+    return { x: Math.random() * W, y: init ? Math.random() * H : -10, r: Math.random() * 2.2 + .6,
+      vy: Math.random() * .6 + .3, vx: Math.random() * .4 - .2, ph: Math.random() * 6.28,
+      c: gold ? "245,217,139" : "255,255,255", a: Math.random() * .5 + .35 };
   }
-  /* ---------- 雲端收件（Google Apps Script） ---------- */
-  if (!draft.cloud) draft.cloud = { api: '', key: '' };
-  function cloudOk(){ const a = (draft.cloud.api || '').trim(); return /^https:\/\/script\.google\.com\/.+\/exec$/.test(a); }
-  function renderCloud(){
-    const ok = cloudOk() && draft.cloud.key.trim();
-    const pill = $('#cloudPill');
-    pill.textContent = ok ? '已設定 ✓' : (cloudOk() ? '缺密語' : '未設定');
-    pill.classList.toggle('on', !!ok);
-    $('#cloudLoad').style.display = cloudOk() ? '' : 'none';
-  }
-  $('#cloudApi').value = draft.cloud.api || '';
-  $('#cloudKey').value = draft.cloud.key || '';
-  $('#cloudApi').addEventListener('input', e => { draft.cloud.api = e.target.value.trim(); saveDraft(); renderCloud(); });
-  $('#cloudKey').addEventListener('input', e => { draft.cloud.key = e.target.value; saveDraft(); renderCloud(); });
-  $('#gasView').textContent = $('#gasSrc').textContent.trim();
-  $('#copyGas').addEventListener('click', async () => { if (await copyText($('#gasSrc').textContent.trim())) toast('✓ 已複製程式碼，貼到 Apps Script 吧'); });
-  if (!cloudOk()) $('#cloudFold').open = true;
-  renderCloud();
-
-  async function cloudFetch(){
-    if (!cloudOk()) throw new Error('請先填入正確的 Apps Script 網址（結尾是 /exec）');
-    if (!draft.cloud.key.trim()) throw new Error('請先填入主持人密語');
-    let r;
-    try { r = await fetch(draft.cloud.api.trim() + '?key=' + encodeURIComponent(draft.cloud.key.trim())); }
-    catch(e){ throw new Error('連不到 Apps Script，請確認網址正確、部署時「誰可以存取」選了「所有人」'); }
-    let j; try { j = await r.json(); } catch(e){ throw new Error('回應格式不對，請確認貼的是「網頁應用程式」網址'); }
-    if (!j.ok){
-      if (j.error === 'bad key') throw new Error('主持人密語和程式碼裡的 HOST_KEY 不一樣');
-      if (j.error === 'set key') throw new Error('程式碼第一行的 HOST_KEY 還沒改，改完記得重新部署新版本');
-      throw new Error('讀取失敗：' + (j.error || '未知錯誤'));
-    }
-    return j.codes || [];
-  }
-  $('#cloudTest').addEventListener('click', async () => {
-    const b = $('#cloudTest'); b.disabled = true; b.textContent = '連線中…';
-    try { const codes = await cloudFetch(); toast(`✓ 連線成功，目前有 ${codes.length} 筆報名`); }
-    catch(e){ toast(e.message); }
-    finally { b.disabled = false; b.textContent = '測試連線'; }
-  });
-  $('#cloudLoad').addEventListener('click', async () => {
-    const b = $('#cloudLoad'); b.disabled = true; b.textContent = '載入中…';
-    try {
-      const codes = await cloudFetch();
-      if (!codes.length){ toast('雲端目前還沒有人報名'); return; }
-      const r = importCodes(codes.join('\n'));
-      toast(`✓ 已載入：新增 ${r.added} 位、更新 ${r.updated} 位` + (r.bad ? `，${r.bad} 筆無法讀取` : ''));
-    } catch(e){ toast(e.message); }
-    finally { b.disabled = false; b.textContent = '☁️ 從雲端載入報名'; }
-  });
-
-  $('#copyJoin').addEventListener('click', async () => {
-    if (await copyText(joinText())) toast('✓ 已複製報名邀請，貼到 LINE 群組吧！');
-  });
-
-
-  /* ---------- 報名：匯入 ---------- */
-  function decodeCode(raw){
-    try {
-      const d = JSON.parse(b64d(raw));
-      if (!d || typeof d.n !== 'string' || !d.n.trim() || !d.s || !d.h || typeof d.x !== 'number') return null;
-      return d;
-    } catch(e){ return null; }
-  }
-  // 同名的人以最後出現的那筆為準（雲端資料依送出時間排序）
-  function importCodes(text){
-    const codes = [...text.matchAll(/SANTA:([A-Za-z0-9_-]+)/g)].map(m => m[1]);
-    let added = 0, updated = 0, bad = 0;
-    const seen = new Set();
-    codes.forEach(c => {
-      const d = decodeCode(c); if (!d){ bad++; return; }
-      const name = d.n.trim();
-      const wishes = (Array.isArray(d.w) ? d.w : []).slice(0, MAX_WISH).map(w => ({ item: String(w[0] || ''), note: String(w[1] || '') }));
-      if (!wishes.length) wishes.push({ item: '', note: '' });
-      const lock = { s: String(d.s), h: String(d.h), x: d.x | 0 };
-      let p = draft.people.find(x => x.name.trim() === name);
-      if (p){ if (!seen.has(name)) updated++; }
-      else {
-        p = draft.people.find(x => !x.name.trim() && !x.pin && !x.lock && !x.wishes.some(w => w.item.trim() || w.note.trim()));
-        if (!p){ p = blankPerson(); draft.people.push(p); }
-        added++;
-      }
-      p.name = name; p.pin = ''; p.lock = lock; p.wishes = wishes;
-      seen.add(name);
-    });
-    saveDraft(); renderPeople();
-    return { total: codes.length, added, updated, bad };
-  }
-  $('#doImport').addEventListener('click', () => {
-    const r = importCodes($('#importBox').value);
-    if (!r.total){ toast('沒有找到報名碼，請確認有貼上完整的「🎁SANTA:」開頭內容'); return; }
-    $('#importBox').value = '';
-    toast(`✓ 新增 ${r.added} 位、更新 ${r.updated} 位` + (r.bad ? `，${r.bad} 段無法讀取` : ''));
-  });
-
-  /* ---------- 報名：參與者填寫 ---------- */
-  const JOIN_KEY = 'secretSanta.join.v1';
-  let joinEvent = null;
-  function renderJoinWishes(saved){
-    const w = (saved && saved.w) || [];
-    $('#jWishes').innerHTML = [0, 1, 2].map(i => `
-      <div class="wish" style="grid-template-columns:1fr 1fr">
-        <input type="text" maxlength="40" class="jItem" value="${esc(w[i] ? w[i][0] : '')}" placeholder="願望 ${i + 1}：品項名稱${i ? '（選填）' : ''}">
-        <input type="text" maxlength="300" class="jNote" value="${esc(w[i] ? w[i][1] : '')}" placeholder="參考網址 / 備註">
-      </div>`).join('');
-  }
-  function setupJoin(){
-    let saved = null; try { saved = JSON.parse(localStorage.getItem(JOIN_KEY)); } catch(e){}
-    $('#jName').value = (saved && saved.n) || '';
-    renderJoinWishes(saved);
-    $('#joinForm').style.display = ''; $('#joinDone').style.display = 'none';
-    const cloud = joinEvent && joinEvent.api;
-    $('#jHint').innerHTML = cloud
-      ? '填好後按「送出報名」，資料會直接傳給主持人。<b style="color:var(--gold-2)">PIN 請自己記好</b>，之後查小主人要用。'
-      : '填好後會產生一段「報名碼」，請<b style="color:var(--gold-2)">私訊傳給主持人</b>。PIN 請自己記好，之後查小主人要用。';
-    $('#jGo').textContent = cloud ? '送出報名' : '產生我的報名碼';
-  }
-  async function sendToCloud(api, payload){
-    const body = JSON.stringify(payload);
-    try {
-      const r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body });
-      const j = await r.json();
-      return !!j.ok;
-    } catch(e){
-      // 部分瀏覽器讀不到回應時，改用不讀回應的方式送出
-      try { await fetch(api, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body }); return true; }
-      catch(_){ return false; }
+  function burst(){
+    const colors = ["245,217,139","212,175,55","224,49,63","255,255,255"];
+    for (let i = 0; i < 90; i++) {
+      const ang = Math.random() * Math.PI * 2, sp = Math.random() * 6 + 2;
+      sparks.push({ x: W / 2, y: H * .4, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 2,
+        life: 1, c: colors[i % colors.length], s: Math.random() * 3 + 2, rot: Math.random() * 6 });
     }
   }
-  function showJoinDone(mode){
-    // mode: 'sent' 已送出 | 'failed' 送出失敗 | 'code' 沒有雲端 | 'test' 試玩
-    const T = {
-      sent:   ['報名成功', '✓ 已送出給主持人，等待配對吧！', false, '🔐 記住你的 PIN！等主持人配對完分享活動網址後，用它來查你的小主人。想修改願望，回去修改後再送出一次，會以最後一次為準。'],
-      failed: ['送出失敗', '⚠️ 沒有送出成功，請把這段報名碼私訊給主持人', true, '🔐 記住你的 PIN！等主持人配對完分享活動網址後，用它來查你的小主人。'],
-      code:   ['報名碼產生好了', '✓ 請把這段報名碼私訊給主持人', true, '🔐 記住你的 PIN！等主持人配對完分享活動網址後，用它來查你的小主人。修改後要重新產生、重新傳一次報名碼。'],
-      test:   ['試玩：報名碼產生好了', '🧪 試玩模式不會真的送出，按上方「返回主持人」可以測試匯入', true, '']
-    }[mode];
-    $('#jDoneTitle').textContent = T[0];
-    $('#jDoneMsg').textContent = T[1];
-    $('#jCodeWrap').style.display = T[2] ? '' : 'none';
-    $('#jShare').style.display = T[2] && navigator.share ? '' : 'none';
-    $('#jDoneHint').textContent = T[3];
-    $('#joinForm').style.display = 'none'; $('#joinDone').style.display = '';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function loop(){
+    ctx.clearRect(0, 0, W, H);
+    for (const f of flakes) {
+      f.ph += .01; f.y += f.vy; f.x += f.vx + Math.sin(f.ph) * .3;
+      if (f.y > H + 10) Object.assign(f, newFlake(false));
+      ctx.beginPath(); ctx.fillStyle = `rgba(${f.c},${f.a})`;
+      ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
+    }
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i];
+      p.x += p.vx; p.y += p.vy; p.vy += .15; p.vx *= .985; p.life -= .012; p.rot += .2;
+      if (p.life <= 0) { sparks.splice(i, 1); continue; }
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = `rgba(${p.c},${p.life})`; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+      ctx.restore();
+    }
+    requestAnimationFrame(loop);
   }
-  ['#jPin', '#jPin2'].forEach(s => $(s).addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); $('#jErr').textContent = ''; }));
-  let lastCode = '';
-  $('#jGo').addEventListener('click', async () => {
-    const err = m => { $('#jErr').textContent = m; };
-    const name = $('#jName').value.trim(), pin = $('#jPin').value, pin2 = $('#jPin2').value;
-    if (!name) return err('請填寫你的名字');
-    if (!/^\d{4}$/.test(pin)) return err('請設定 4 位數字的 PIN');
-    if (pin !== pin2) return err('兩次輸入的 PIN 不一樣');
-    const items = $$('.jItem'), notes = $$('.jNote');
-    const w = items.map((el, i) => [el.value.trim(), notes[i].value.trim()]).filter(x => x[0] || x[1]);
-    if (!w.length) return err('至少填寫 1 個願望喔');
-    const salt = randStr(8), k = keyOf(pin, salt);
-    lastCode = CODE_PREFIX + b64e(JSON.stringify({ v: 1, n: name, w, s: salt, h: k.h, x: k.x }));
-    try { localStorage.setItem(JOIN_KEY, JSON.stringify({ n: name, w })); } catch(e){}
-    $('#jCode').textContent = lastCode;
-    const api = joinEvent && joinEvent.api;
-    if (document.body.classList.contains('testing')){ $('#jPin').value = ''; $('#jPin2').value = ''; showJoinDone('test'); return; }
-    if (!api){ $('#jPin').value = ''; $('#jPin2').value = ''; showJoinDone('code'); return; }
-    const b = $('#jGo'); b.disabled = true; b.textContent = '送出中…';
-    const ok = await sendToCloud(api, { n: name, w, code: lastCode });
-    b.disabled = false; b.textContent = '送出報名';
-    $('#jPin').value = ''; $('#jPin2').value = '';
-    showJoinDone(ok ? 'sent' : 'failed');
-  });
-  $('#jCopy').addEventListener('click', async () => { if (await copyText(lastCode)) toast('✓ 已複製報名碼，私訊貼給主持人吧！'); });
-  $('#jEdit').addEventListener('click', () => { $('#joinDone').style.display = 'none'; $('#joinForm').style.display = ''; });
-  $('#jShare').addEventListener('click', () => { if (navigator.share) navigator.share({ text: lastCode }).catch(() => {}); });
-
-  /* ---------- 試玩模式：不用網址，直接在頁面裡模擬朋友的畫面 ---------- */
-  $('#testAngel').addEventListener('click', () => {
-    if (!draft.share) return;
-    const m = /#data=(.+)$/.exec(draft.share.url);
-    try { shared = JSON.parse(b64d(m[1])); } catch(e){ toast('讀取失敗，請重新配對'); return; }
-    document.body.classList.add('guest', 'testing');
-    $('#giftCard').style.display = 'none';
-    setupAngel(); renderHeader(); showTab('angel');
-    toast('🧪 用參與者的名字和 PIN 試查看看');
-  });
-  $('#testJoin').addEventListener('click', () => {
-    const e = draft.event;
-    joinEvent = { n: e.name.trim() || DEFAULT_NAME, b: e.budget.trim(), d: e.date, api: cloudOk() ? draft.cloud.api.trim() : '' };
-    document.body.classList.add('guest', 'join', 'testing');
-    setupJoin(); renderHeader(); showTab('join');
-  });
-  document.querySelectorAll('.testBack').forEach(b => b.addEventListener('click', () => {
-    // 試填產生的報名碼，順手放進匯入框，方便測試匯入
-    const code = document.body.classList.contains('join') && $('#joinDone').style.display !== 'none' ? lastCode : '';
-    document.body.classList.remove('guest', 'join', 'testing');
-    shared = null; joinEvent = null;
-    $('#giftCard').style.display = 'none';
-    setupAngel(); renderHeader();
-    if (code){ $('#manualFold').open = true; $('#importBox').value = code; showTab('setup'); toast('報名碼已放進匯入框，按「匯入報名碼」試試'); setTimeout(() => $('#importBox').scrollIntoView({ block: 'center' }), 300); }
-    else showTab(draft.share ? 'match' : 'setup');
-  }));
-
-  /* ---------- 初始化 ---------- */
-  function readJoin(){
-    const m = /[#&]join=([^&]*)/.exec(location.hash);
-    if (!m) return null;
-    try { return JSON.parse(b64d(decodeURIComponent(m[1]))) || {}; } catch(e){ return {}; }
-  }
-  function boot(){
-    document.body.classList.remove('guest', 'join');
-    shared = readHash();
-    joinEvent = shared ? null : readJoin();
-    if (shared){ document.body.classList.add('guest'); setupAngel(); renderHeader(); showTab('angel'); }
-    else if (joinEvent){ document.body.classList.add('guest', 'join'); setupJoin(); renderHeader(); showTab('join'); }
-    else { setupAngel(); renderHeader(); showTab('setup'); }
-  }
-  fillEvent(); renderPeople();
-  boot();
-  window.addEventListener('hashchange', () => { $('#giftCard').style.display = 'none'; boot(); });
+  if (!reduce) loop();
 })();
 </script>
 </body>
